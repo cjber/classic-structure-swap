@@ -12,6 +12,11 @@ Replaces modern generated structures with classic layouts: villages, mineshafts,
 
 Biome placement, spacing and locating rules stay the same as vanilla, so structures still appear in the same places. Only their layout changes.
 
+## Screenshots
+
+- `docs/screenshots/classic-village.png`: classic village generated in game.
+- `docs/screenshots/classic-desert-pyramid.png`: classic desert pyramid generated in game.
+
 ## Install
 
 1. Install Fabric Loader for Minecraft 1.21.1.

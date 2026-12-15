@@ -7,6 +7,8 @@ Classic Structure Swap replaces modern Minecraft generated structures with class
 
 ![Classic village generated in game](docs/screenshots/classic-village.png)
 
+![Classic desert pyramid generated in game](docs/screenshots/classic-desert-pyramid.png)
+
 ## Install
 
 1. Install Fabric Loader 0.20.1 or later for Minecraft 1.21.1.
