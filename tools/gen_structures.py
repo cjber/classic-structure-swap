@@ -150,12 +150,6 @@ def ladder(facing):
     return ("minecraft:ladder", {"facing": facing, "waterlogged": "false"})
 
 
-def torch(facing=None):
-    if facing is None:
-        return "minecraft:torch"
-    return ("minecraft:wall_torch", {"facing": facing})
-
-
 # ---------------------------------------------------------------- villages
 
 def gable_roof(b, x1, z1, x2, z2, y, along_x, stair_block, fill_block):
@@ -420,7 +414,6 @@ def desert_pyramid():
             for y in (12, 13):
                 b.set(tx, y, tz, "minecraft:orange_terracotta")
                 b.set(tx + 1, y, tz + 1, "minecraft:blue_terracotta")
-            b.set(tx + 1, 4, tz, torch("south"))
     # decorative crenellations around first tier edge
     for x in range(1, 20, 2):
         b.set(x, 7, 1, "minecraft:sandstone")
@@ -465,15 +458,14 @@ def jungle_pyramid():
     b.set(8, 1, 3, stairs("stone_brick", "north"))
     b.set(8, 1, 2, stairs("stone_brick", "north"))
     # tripwire trap in front of the chests
-    b.set(6, 4, 8, ("minecraft:tripwire_hook", {"attached": "false", "facing": "east", "powered": "false"}))
-    b.set(10, 4, 8, ("minecraft:tripwire_hook", {"attached": "false", "facing": "west", "powered": "false"}))
-    for x in (7, 8, 9):
-        b.set(x, 4, 8, ("minecraft:tripwire", {
+    b.set(4, 3, 8, ("minecraft:tripwire_hook", {"attached": "false", "facing": "east", "powered": "false"}))
+    b.set(12, 3, 8, ("minecraft:tripwire_hook", {"attached": "false", "facing": "west", "powered": "false"}))
+    for x in (5, 6, 7, 8, 9, 10, 11):
+        b.set(x, 3, 8, ("minecraft:tripwire", {
             "attached": "false", "disarmed": "false", "east": "true", "north": "false",
             "powered": "false", "south": "false", "west": "true", "waterlogged": "false"}))
     # dispenser traps in the chamber walls
-    for x, z, facing in ((5, 8, "east"), (11, 8, "west"), (8, 5, "south"), (8, 11, "north")):
-        # banks are carved one block deeper so dispensers show in the room face
+    for x, z, facing in ((4, 8, "east"), (12, 8, "west"), (8, 4, "south"), (8, 12, "north")):
         b.set(x, 3, z, ("minecraft:dispenser", {"facing": facing, "triggered": "false"}),
               {"id": "minecraft:dispenser", "LootTable": "minecraft:chests/jungle_temple_dispenser"})
     # chests in the chamber
@@ -510,7 +502,8 @@ def swamp_hut():
                         b.set(x, y, z, log("oak_log"))
                     else:
                         b.set(x, y, z, "minecraft:oak_planks")
-    # doorway and exterior ladder on the north side
+    # clear interior, doorway and exterior ladder on the north side
+    b.clear(2, 4, 2, 6, 6, 6)
     b.clear(4, 4, 1, 4, 6, 1)
     for y in (0, 1, 2, 3):
         b.set(4, y, 0, ladder("north"))

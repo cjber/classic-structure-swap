@@ -9,6 +9,32 @@ class TypedList:
         self.items = items
 
 
+class Tag:
+    def __init__(self, kind, value):
+        self.kind = kind
+        self.value = value
+
+
+def Byte(v):
+    return Tag(1, v)
+
+
+def Short(v):
+    return Tag(2, v)
+
+
+def Long(v):
+    return Tag(4, v)
+
+
+def Float(v):
+    return Tag(5, v)
+
+
+def Double(v):
+    return Tag(6, v)
+
+
 def read_file(path):
     with gzip.open(path, "rb") as f:
         data = f.read()
@@ -78,6 +104,8 @@ def _read_payload(buf, pos, kind):
 
 
 def _kind(value):
+    if isinstance(value, Tag):
+        return value.kind
     if isinstance(value, TypedList):
         return 9
     if isinstance(value, bool):
@@ -104,6 +132,8 @@ def _inner_kind(value):
 
 
 def _encode_payload(value, kind):
+    if isinstance(value, Tag):
+        value = value.value
     if kind in (1, 2, 3, 4, 5, 6):
         return struct.pack({1: ">b", 2: ">h", 3: ">i", 4: ">q", 5: ">f", 6: ">d"}[kind], value)
     if kind == 7:
