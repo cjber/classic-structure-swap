@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "classic-structure-swap",
+	"version": "${version}",
+	"name": "Classic Structure Swap",
+	"description": "Replaces modern generated structures with classic layouts.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"homepage": "https://github.com/cjber/classic-structure-swap",
+		"sources": "https://github.com/cjber/classic-structure-swap"
+	},
+	"license": "MIT",
+	"icon": "assets/classic-structure-swap/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.classicstructures.ClassicStructureSwap"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

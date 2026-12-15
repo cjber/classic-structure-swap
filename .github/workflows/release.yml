@@ -1,0 +1,39 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check release version and extract notes
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          test "v$version" = "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor HEAD origin/main
+          awk -v h="## [$version]" 'index($0,h)==1 {found=1;next} /^## / && found {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew --no-daemon build runGametest
+      - uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: TODO # Fill in the project ID before tagging.
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          files: build/libs/classic-structure-swap-*.jar
+          loaders: fabric
+          game-versions: '1.21.1'
+          dependencies: fabric-api(required)
+          changelog-file: ${{ runner.temp }}/notes.md
