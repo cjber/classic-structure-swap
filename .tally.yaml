@@ -1,0 +1,11 @@
+sources:
+  - github: cjber/classic-structure-swap
+keys:
+  - id: curseforge-token
+    service: curseforge
+    group: classic-structure-swap
+    owner: cjber
+    locations:
+      - github: CURSEFORGE_TOKEN
+    expires: unknown
+    limit: unknown
