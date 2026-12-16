@@ -29,7 +29,7 @@ jobs:
       - run: ./gradlew --no-daemon build runGametest
       - uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
-          curseforge-id: TODO # Fill in the project ID before tagging.
+          curseforge-id: 1879325
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           files: build/libs/classic-structure-swap-*.jar
