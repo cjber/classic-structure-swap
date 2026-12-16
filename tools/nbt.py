@@ -16,6 +16,8 @@ def _kind(value):
         return 1
     if isinstance(value, int):
         return 3
+    if isinstance(value, float):
+        return 6
     if isinstance(value, str):
         return 8
     if isinstance(value, dict):
