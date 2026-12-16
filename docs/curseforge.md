@@ -14,8 +14,13 @@ Biome placement, spacing and locating rules stay the same as vanilla, so structu
 
 ## Screenshots
 
-- `docs/screenshots/classic-village.png`: classic village generated in game.
-- `docs/screenshots/classic-desert-pyramid.png`: classic desert pyramid generated in game.
+![A classic village generated in game](screenshots/classic-village.png)
+
+A classic village generated in game.
+
+![A classic desert pyramid generated in game](screenshots/classic-desert-pyramid.png)
+
+A classic desert pyramid generated in game.
 
 ## Install
 
