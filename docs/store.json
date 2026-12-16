@@ -1,0 +1,6 @@
+{
+  "name": "Classic Structure Swap",
+  "summary": "Replaces modern Minecraft generated structures with classic layouts.",
+  "categories": ["Adventure", "World Generation"],
+  "game_versions": ["1.21.1"]
+}
