@@ -15,6 +15,23 @@ dependencies {
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"classic-structure-swap" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
 }
 
 fabricApi {
@@ -28,7 +45,10 @@ fabricApi {
 }
 
 processResources {
-	from("media/icon-400.png") { into "assets/classic-structure-swap" }
+	from("media/icon-400.png") {
+		into "assets/classic-structure-swap"
+		rename { "icon.png" }
+	}
 	def version = project.version
 	inputs.property 'version', version
 	filesMatching('fabric.mod.json') { expand version: version }

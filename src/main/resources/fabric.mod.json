@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"main": [
 			"dev.cjber.classicstructures.ClassicStructureSwap"
+		],
+		"client": [
+			"dev.cjber.classicstructures.client.ClassicStructureSwapClient"
 		]
 	},
 	"depends": {

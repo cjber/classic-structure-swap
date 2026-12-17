@@ -24,7 +24,16 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Read mod version
+        id: version
+        run: echo "version=$(sed -n 's/^version=//p' gradle.properties)" >> "$GITHUB_OUTPUT"
       - run: ./gradlew --no-daemon build runGametest
+      - name: Upload mod jar
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: classic-structure-swap
+          path: build/libs/classic-structure-swap-${{ steps.version.outputs.version }}.jar
+          if-no-files-found: error
 
   workflows:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft

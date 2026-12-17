@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- Villages in plains, desert, savanna, taiga and snowy biomes now use matching wood and stone palettes, with beds, workstations, composters, villagers and biome-matched loot chests.
+- Mineshafts now generate in five layouts instead of three.
+- Swamp huts now have a chest with swamp-themed loot.
+- The `/classicswap list` command reports the replaced structures with translated names.
+- `scripts/capture.sh` regenerates the documentation screenshots in a headless client.
+
+### Fixed
+
+- Jungle pyramid tripwire traps keep their hooks instead of having them overwritten by dispensers.
+- Swamp hut chests keep their loot table.
+- Mineshaft cave spider spawners now generate.
+- The mod icon now loads from the jar.
+
 ## [1.0.0]
 
 ### Added

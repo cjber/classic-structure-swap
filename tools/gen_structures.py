@@ -6,6 +6,7 @@ All templates are original builds made from classic-era block palettes.
 """
 import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -29,6 +30,7 @@ class Builder:
         self.size = (sx, sy, sz)
         self.blocks = {}
         self.nbts = {}
+        self.entities = []
 
     def check(self, x, y, z):
         sx, sy, sz = self.size
@@ -60,6 +62,14 @@ class Builder:
                     edge = x in (x1, x2) or y in (y1, y2) or z in (z1, z2)
                     self.set(x, y, z, wall if edge else AIR)
 
+    def entity(self, x, y, z, nbt_data):
+        self.check(x, y, z)
+        self.entities.append({
+            "pos": [float(x) + 0.5, float(y), float(z) + 0.5],
+            "blockPos": [x, y, z],
+            "nbt": dict(nbt_data),
+        })
+
     def to_nbt(self):
         palette = [norm(AIR)]
         index = {norm(AIR): 0}
@@ -85,7 +95,7 @@ class Builder:
             "size": list(self.size),
             "palette": pal_json,
             "blocks": entries,
-            "entities": nbt.TypedList(10, []),
+            "entities": nbt.TypedList(10, self.entities),
         }
 
 
@@ -96,7 +106,7 @@ def chest(b, x, y, z, loot):
 
 def spawner(b, x, y, z, mob):
     data = {"entity": {"id": mob}}
-    b.set(x, y, z, "minecraft:mob_spawner", {
+    b.set(x, y, z, "minecraft:spawner", {
         "id": "minecraft:mob_spawner",
         "SpawnData": data,
         "SpawnPotentials": [{"data": data, "weight": 1}],
@@ -110,6 +120,10 @@ def spawner(b, x, y, z, mob):
     })
 
 
+def bname(name):
+    return name if name.startswith("minecraft:") else f"minecraft:{name}"
+
+
 def stairs(name, facing, half="bottom"):
     return (f"minecraft:{name}_stairs",
             {"facing": facing, "half": half, "shape": "straight", "waterlogged": "false"})
@@ -120,7 +134,21 @@ def slab(name, kind="bottom"):
 
 
 def log(name="oak_log", axis="y"):
-    return (f"minecraft:{name}", {"axis": axis})
+    return (bname(name), {"axis": axis})
+
+
+def pillar(name):
+    return log(name) if name.endswith("_log") else (bname(name), {})
+
+
+def bed(colour, facing, part):
+    return (f"minecraft:{colour}_bed", {
+        "facing": facing, "part": part, "occupied": "false",
+    })
+
+
+def snow_layer():
+    return ("minecraft:snow", {"layers": "1"})
 
 
 def water():
@@ -139,8 +167,8 @@ def rail(shape):
     return ("minecraft:rail", {"shape": shape, "waterlogged": "false"})
 
 
-def door(facing, half, hinge="left"):
-    return ("minecraft:oak_door", {
+def door(name, facing, half, hinge="left"):
+    return (f"minecraft:{name}_door", {
         "facing": facing, "half": half, "hinge": hinge,
         "open": "false", "powered": "false",
     })
@@ -152,7 +180,42 @@ def ladder(facing):
 
 # ---------------------------------------------------------------- villages
 
-def gable_roof(b, x1, z1, x2, z2, y, along_x, stair_block, fill_block):
+PALETTES = {
+    "plains": {
+        "log": "oak_log", "wall": "oak_planks", "roof": "oak_planks",
+        "stairs": "oak", "slab": "cobblestone", "base": "cobblestone",
+        "floor": "cobblestone", "path": "gravel", "fence": "oak_fence",
+        "door": "oak", "bed": "white", "villager": "plains", "farm_edge": "oak_log", "loot": "minecraft:chests/village/village_plains_house",
+    },
+    "desert": {
+        "log": "cut_sandstone", "wall": "sandstone", "roof": "smooth_sandstone",
+        "stairs": "sandstone", "slab": "sandstone", "base": "sandstone",
+        "floor": "smooth_sandstone", "path": "sandstone", "fence": "acacia_fence",
+        "door": "acacia", "bed": "yellow", "villager": "desert", "farm_edge": "cut_sandstone", "loot": "minecraft:chests/village/village_desert_house",
+    },
+    "savanna": {
+        "log": "acacia_log", "wall": "acacia_planks", "roof": "acacia_planks",
+        "stairs": "acacia", "slab": "acacia", "base": "cobblestone",
+        "floor": "cobblestone", "path": "coarse_dirt", "fence": "acacia_fence",
+        "door": "acacia", "bed": "orange", "villager": "savanna", "farm_edge": "acacia_log", "loot": "minecraft:chests/village/village_savanna_house",
+    },
+    "taiga": {
+        "log": "spruce_log", "wall": "spruce_planks", "roof": "spruce_planks",
+        "stairs": "spruce", "slab": "spruce", "base": "cobblestone",
+        "floor": "cobblestone", "path": "gravel", "fence": "spruce_fence",
+        "door": "spruce", "bed": "brown", "villager": "taiga", "farm_edge": "spruce_log", "loot": "minecraft:chests/village/village_taiga_house",
+    },
+    "snowy": {
+        "log": "spruce_log", "wall": "spruce_planks", "roof": "spruce_planks",
+        "stairs": "spruce", "slab": "spruce", "base": "cobblestone",
+        "floor": "cobblestone", "path": "gravel", "fence": "spruce_fence",
+        "door": "spruce", "bed": "light_blue", "villager": "snowy",
+        "farm_edge": "spruce_log", "loot": "minecraft:chests/village/village_snowy_house", "snow": True,
+    },
+}
+
+
+def gable_roof(b, x1, z1, x2, z2, y, along_x, stair_block, fill_block, snow=False):
     w = x2 - x1 + 1
     d = z2 - z1 + 1
     if along_x:
@@ -172,6 +235,11 @@ def gable_roof(b, x1, z1, x2, z2, y, along_x, stair_block, fill_block):
                     if za + 1 <= zb - 1:
                         for z in range(za + 1, zb):
                             b.set(x, yk, z, fill_block)
+            if snow:
+                for x in range(x1, x2 + 1):
+                    for z in range(za, zb + 1):
+                        if yk + 1 < b.size[1]:
+                            b.set(x, yk + 1, z, snow_layer())
     else:
         half = w // 2
         for k in range(half + 1):
@@ -189,23 +257,43 @@ def gable_roof(b, x1, z1, x2, z2, y, along_x, stair_block, fill_block):
                     if xa + 1 <= xb - 1:
                         for x in range(xa + 1, xb):
                             b.set(x, yk, z, fill_block)
+            if snow:
+                for z in range(z1, z2 + 1):
+                    for x in range(xa, xb + 1):
+                        if yk + 1 < b.size[1]:
+                            b.set(x, yk + 1, z, snow_layer())
 
 
-def house(b, x, z, w, d, roof="oak_planks", wall="minecraft:oak_planks",
-          floor="minecraft:cobblestone", door_side="south", loot=None, torch_inside=True):
+def place_bed(b, x, z, w, d, door_side, p):
+    if door_side == "south":
+        fx, fz, facing = x + 2, z + 1, "east"
+    elif door_side == "north":
+        fx, fz, facing = x + 2, z + d - 2, "east"
+    elif door_side == "east":
+        fx, fz, facing = x + 1, z + 2, "south"
+    else:
+        fx, fz, facing = x + w - 2, z + 2, "south"
+    if facing == "east":
+        hx, hz = fx + 1, fz
+    else:
+        hx, hz = fx, fz + 1
+    b.set(fx, 1, fz, bed(p["bed"], facing, "foot"))
+    b.set(hx, 1, hz, bed(p["bed"], facing, "head"))
+
+
+def house(b, x, z, w, d, p, door_side="south", loot=None, torch_inside=True):
     x2, z2 = x + w - 1, z + d - 1
     # foundation and floor
-    b.fill(x, 0, z, x2, 0, z2, floor)
+    b.fill(x, 0, z, x2, 0, z2, bname(p["floor"]))
     # walls
     for yy in (1, 2, 3):
         for xx in range(x, x2 + 1):
             for zz in range(z, z2 + 1):
                 if xx in (x, x2) or zz in (z, z2):
                     if (xx in (x, x2)) and (zz in (z, z2)):
-                        b.set(xx, yy, zz, log())
+                        b.set(xx, yy, zz, pillar(p["log"]))
                     else:
-                        b.set(xx, yy, zz, wall)
-        # interior stays air
+                        b.set(xx, yy, zz, bname(p["wall"]))
     # windows
     if w >= 5 and d >= 5:
         b.set(x + 1, 2, z, "minecraft:glass_pane")
@@ -219,40 +307,43 @@ def house(b, x, z, w, d, roof="oak_planks", wall="minecraft:oak_planks",
     # door
     if door_side == "south":
         dx, dz = x + w // 2, z2
-        b.set(dx, 1, dz, door("south", "lower"))
-        b.set(dx, 2, dz, door("south", "upper"))
+        b.set(dx, 1, dz, door(p["door"], "south", "lower"))
+        b.set(dx, 2, dz, door(p["door"], "south", "upper"))
         b.air(dx, 3, dz)
     elif door_side == "north":
         dx, dz = x + w // 2, z
-        b.set(dx, 1, dz, door("north", "lower"))
-        b.set(dx, 2, dz, door("north", "upper"))
+        b.set(dx, 1, dz, door(p["door"], "north", "lower"))
+        b.set(dx, 2, dz, door(p["door"], "north", "upper"))
         b.air(dx, 3, dz)
     elif door_side == "east":
         dx, dz = x2, z + d // 2
-        b.set(dx, 1, dz, door("east", "lower"))
-        b.set(dx, 2, dz, door("east", "upper"))
+        b.set(dx, 1, dz, door(p["door"], "east", "lower"))
+        b.set(dx, 2, dz, door(p["door"], "east", "upper"))
         b.air(dx, 3, dz)
     else:
         dx, dz = x, z + d // 2
-        b.set(dx, 1, dz, door("west", "lower"))
-        b.set(dx, 2, dz, door("west", "upper"))
+        b.set(dx, 1, dz, door(p["door"], "west", "lower"))
+        b.set(dx, 2, dz, door(p["door"], "west", "upper"))
         b.air(dx, 3, dz)
     # roof
     along_x = w >= d
-    gable_roof(b, x, z, x2, z2, 4, along_x, "oak", roof)
+    gable_roof(b, x, z, x2, z2, 4, along_x, p["stairs"], bname(p["roof"]),
+               snow=p.get("snow", False))
     if torch_inside:
         tx, tz = x + w // 2, z + d // 2
         b.set(tx, 1, tz, "minecraft:torch")
     if loot and w >= 5 and d >= 5:
         chest(b, x + 1, 1, z + 1, loot)
+    if w >= 5 and d >= 5:
+        place_bed(b, x, z, w, d, door_side, p)
 
 
-def farm(b, x, z, w, d):
+def farm(b, x, z, w, d, p):
     x2, z2 = x + w - 1, z + d - 1
     for xx in range(x, x2 + 1):
         for zz in range(z, z2 + 1):
             if xx in (x, x2) or zz in (z, z2):
-                b.set(xx, 0, zz, log())
+                b.set(xx, 0, zz, pillar(p["farm_edge"]))
             else:
                 if (w >= 5 and xx == x + w // 2) or (d >= 5 and zz == z + d // 2 and xx != x + w // 2):
                     b.set(xx, 0, zz, water())
@@ -262,37 +353,40 @@ def farm(b, x, z, w, d):
     # corner fence posts
     for xx in (x, x2):
         for zz in (z, z2):
-            b.set(xx, 1, zz, "minecraft:oak_fence")
-            b.set(xx, 2, zz, "minecraft:oak_fence")
+            b.set(xx, 1, zz, bname(p["fence"]))
+            b.set(xx, 2, zz, bname(p["fence"]))
+    # composter beside the farm
+    b.set(x + w, 0, z, bname(p["base"]))
+    b.set(x + w, 1, z, ("minecraft:composter", {"level": "0"}))
 
 
-def well(b, cx, cz):
-    # 5x5 cobblestone rim at ground, 3x3 water inside
+def well(b, cx, cz, p):
+    # 5x5 rim at ground, 3x3 water inside
     for x in range(cx - 2, cx + 3):
         for z in range(cz - 2, cz + 3):
             if max(abs(x - cx), abs(z - cz)) <= 2:
-                b.set(x, 0, z, "minecraft:cobblestone")
+                b.set(x, 0, z, bname(p["base"]))
     b.fill(cx - 1, 0, cz - 1, cx + 1, 0, cz + 1, water())
     for dx, dz in ((-2, -2), (-2, 2), (2, -2), (2, 2)):
         for y in range(1, 4):
-            b.set(cx + dx, y, cz + dz, "minecraft:oak_fence")
+            b.set(cx + dx, y, cz + dz, bname(p["fence"]))
     # slab roof with an open centre
-    b.fill(cx - 2, 4, cz - 2, cx + 2, 4, cz + 2, slab("cobblestone"))
+    b.fill(cx - 2, 4, cz - 2, cx + 2, 4, cz + 2, slab(p["slab"]))
     b.air(cx, 4, cz)
     b.set(cx, 1, cz - 2, "minecraft:torch")
 
 
-def blacksmith(b, x, z, w=9, d=7):
+def blacksmith(b, x, z, p, w=9, d=7):
     x2, z2 = x + w - 1, z + d - 1
-    b.fill(x, 0, z, x2, 0, z2, "minecraft:cobblestone")
+    b.fill(x, 0, z, x2, 0, z2, bname(p["floor"]))
     for yy in (1, 2, 3):
         for xx in range(x, x2 + 1):
             for zz in range(z, z2 + 1):
                 if xx in (x, x2) or zz in (z, z2):
                     if xx in (x, x2) and zz in (z, z2):
-                        b.set(xx, yy, zz, log())
+                        b.set(xx, yy, zz, pillar(p["log"]))
                     else:
-                        b.set(xx, yy, zz, "minecraft:cobblestone" if yy == 1 else "minecraft:oak_planks")
+                        b.set(xx, yy, zz, bname(p["base"]) if yy == 1 else bname(p["wall"]))
     # open front doorway (north)
     b.air(x + w // 2, 1, z)
     b.air(x + w // 2, 2, z)
@@ -305,51 +399,77 @@ def blacksmith(b, x, z, w=9, d=7):
     chest(b, x + w - 2, 1, z + 1, "minecraft:chests/village/village_weaponsmith")
     b.set(x + 1, 1, z + 1, ("minecraft:furnace", {"facing": "south", "lit": "false"}))
     b.set(x + 2, 1, z + 1, "minecraft:crafting_table")
-    gable_roof(b, x, z, x2, z2, 4, True, "oak", "minecraft:oak_planks")
-    b.set(x + w // 2, 1, z + 2, "minecraft:torch")
+    b.set(x + w - 4, 1, z + 1, ("minecraft:grindstone", {"face": "floor", "facing": "south"}))
+    b.set(x + w - 3, 1, z + 1, "minecraft:smithing_table")
+    b.set(x + w - 2, 1, z + 2, ("minecraft:blast_furnace", {"facing": "north", "lit": "false"}))
+    gable_roof(b, x, z, x2, z2, 4, True, p["stairs"], bname(p["roof"]),
+               snow=p.get("snow", False))
+    b.set(x + w // 2, 1, z + 4, "minecraft:torch")
 
 
-def village_variant(name, variant):
+def villager(b, x, z, p, profession="none", baby=False):
+    nbt_data = {
+        "id": "minecraft:villager",
+        "VillagerData": {
+            "type": f"minecraft:{p['villager']}",
+            "profession": f"minecraft:{profession}",
+            "level": 1,
+        },
+    }
+    if baby:
+        nbt_data["Age"] = -24000
+    b.entity(x, 1, z, nbt_data)
+
+
+def add_villagers(b, p):
+    villager(b, 16, 20, p)
+    villager(b, 24, 21, p, profession="farmer")
+    villager(b, 20, 16, p)
+    villager(b, 20, 25, p, baby=True)
+
+
+def village_variant(name, variant, p):
     sx = sz = 41
-    sy = 9
+    sy = 12
     b = Builder(sx, sy, sz)
     # clear air above ground inside the whole village footprint
     b.clear(0, 1, 0, sx - 1, sy - 1, sz - 1)
     cx = cz = 20
-    # gravel crossroads
+    # crossroads
     for x in range(4, 37):
         for z in range(cx - 1, cx + 2):
-            b.set(x, 0, z, "minecraft:gravel")
+            b.set(x, 0, z, bname(p["path"]))
     for z in range(4, 37):
         for x in range(cz - 1, cz + 2):
-            b.set(x, 0, z, "minecraft:gravel")
-    b.fill(cx - 3, 0, cz - 3, cx + 3, 0, cz + 3, "minecraft:gravel")
-    well(b, cx, cz)
+            b.set(x, 0, z, bname(p["path"]))
+    b.fill(cx - 3, 0, cz - 3, cx + 3, 0, cz + 3, bname(p["path"]))
+    well(b, cx, cz, p)
 
     if variant == 1:
-        house(b, 5, 5, 7, 5, door_side="south", loot="minecraft:chests/village/village_plains_house")
-        house(b, 28, 5, 7, 5, door_side="south", wall="minecraft:oak_planks")
-        farm(b, 7, 27, 7, 7)
-        house(b, 28, 28, 7, 6, door_side="north")
-        blacksmith(b, 26, 11, 9, 7)
-        house(b, 5, 29, 5, 5, door_side="east")
+        house(b, 5, 5, 7, 5, p, door_side="south", loot=p["loot"])
+        house(b, 28, 5, 7, 5, p, door_side="south")
+        farm(b, 7, 27, 7, 7, p)
+        house(b, 28, 28, 7, 6, p, door_side="north")
+        blacksmith(b, 26, 11, p, 9, 7)
+        house(b, 5, 29, 5, 5, p, door_side="east")
     elif variant == 2:
-        blacksmith(b, 5, 5, 9, 7)
-        house(b, 27, 5, 7, 5, door_side="south", loot="minecraft:chests/village/village_plains_house")
-        farm(b, 5, 27, 7, 6)
-        house(b, 15, 27, 5, 7, door_side="north")
-        house(b, 27, 26, 7, 6, door_side="north", wall="minecraft:oak_planks")
-        house(b, 27, 14, 5, 5, door_side="west")
+        blacksmith(b, 5, 5, p, 9, 7)
+        house(b, 27, 5, 7, 5, p, door_side="south", loot=p["loot"])
+        farm(b, 5, 27, 7, 6, p)
+        house(b, 13, 27, 5, 7, p, door_side="north")
+        house(b, 27, 26, 7, 6, p, door_side="north")
+        house(b, 27, 14, 5, 5, p, door_side="west")
     else:
-        house(b, 6, 6, 6, 5, door_side="south")
-        house(b, 27, 6, 7, 5, door_side="south", loot="minecraft:chests/village/village_plains_house")
-        house(b, 14, 26, 7, 6, door_side="north")
-        farm(b, 27, 27, 8, 7)
-        blacksmith(b, 5, 14, 9, 7)
-        house(b, 29, 14, 5, 6, door_side="west", wall="minecraft:oak_planks")
-    # lantern-like torches on path corners
-    for tx, tz in ((4, 18), (36, 22), (18, 4), (22, 36)):
+        house(b, 6, 6, 6, 5, p, door_side="south")
+        house(b, 27, 6, 7, 5, p, door_side="south", loot=p["loot"])
+        house(b, 11, 27, 7, 6, p, door_side="north")
+        farm(b, 27, 27, 8, 7, p)
+        blacksmith(b, 5, 12, p, 9, 7)
+        house(b, 29, 12, 5, 6, p, door_side="west")
+    # torches on path corners
+    for tx, tz in ((4, 19), (36, 21), (19, 4), (21, 36)):
         b.set(tx, 1, tz, "minecraft:torch")
+    add_villagers(b, p)
     out = os.path.join(RES, "data", "classic_structures", "structure", "village", f"{name}.nbt")
     write(out, b)
 
@@ -464,8 +584,8 @@ def jungle_pyramid():
         b.set(x, 3, 8, ("minecraft:tripwire", {
             "attached": "false", "disarmed": "false", "east": "true", "north": "false",
             "powered": "false", "south": "false", "west": "true", "waterlogged": "false"}))
-    # dispenser traps in the chamber walls
-    for x, z, facing in ((4, 8, "east"), (12, 8, "west"), (8, 4, "south"), (8, 12, "north")):
+    # dispenser traps in the chamber walls, behind the tripwire hooks
+    for x, z, facing in ((3, 8, "east"), (13, 8, "west"), (8, 4, "south"), (8, 12, "north")):
         b.set(x, 3, z, ("minecraft:dispenser", {"facing": facing, "triggered": "false"}),
               {"id": "minecraft:dispenser", "LootTable": "minecraft:chests/jungle_temple_dispenser"})
     # chests in the chamber
@@ -516,7 +636,7 @@ def swamp_hut():
     b.set(3, 4, 5, "minecraft:cauldron")
     b.set(5, 4, 5, ("minecraft:flower_pot", {}))
     b.set(2, 4, 2, "minecraft:crafting_table")
-    b.set(6, 4, 2, chest(b, 6, 4, 2, "minecraft:chests/abandoned_mineshaft") or "minecraft:chest")
+    chest(b, 6, 4, 2, "classic_structures:chests/swamp_hut")
     # roof
     gable_roof(b, 1, 1, 7, 7, 7, True, "spruce", "minecraft:spruce_planks")
     b.set(4, 11, 4, "minecraft:spruce_fence")
@@ -611,7 +731,7 @@ def mineshaft_variant(name, variant):
         chest(b, 55, 1, 13, "minecraft:chests/abandoned_mineshaft")
         b.set(40, 1, 15, "minecraft:cobweb")
         b.set(41, 1, 15, "minecraft:cobweb")
-    else:
+    elif variant == 3:
         mineshaft_corridor_x(b, 2, 61, 22)
         mineshaft_corridor_z(b, 22, 58, 14)
         mineshaft_corridor_z(b, 6, 22, 46)
@@ -623,6 +743,28 @@ def mineshaft_variant(name, variant):
         for cx, cz in ((20, 22), (40, 58)):
             b.set(cx, 1, cz, "minecraft:cobweb")
             b.set(cx, 2, cz, "minecraft:cobweb")
+    elif variant == 4:
+        mineshaft_corridor_x(b, 2, 61, 20)
+        mineshaft_corridor_z(b, 6, 58, 46)
+        mineshaft_corridor_x(b, 14, 46, 58)
+        mineshaft_corridor_z(b, 20, 58, 14)
+        mineshaft_room(b, 30, 20, spawn="minecraft:cave_spider")
+        mineshaft_room(b, 14, 58, loot="minecraft:chests/abandoned_mineshaft")
+        chest(b, 50, 1, 19, "minecraft:chests/abandoned_mineshaft")
+        chest(b, 20, 1, 57, "minecraft:chests/abandoned_mineshaft")
+        for cx, cz in ((24, 20), (46, 34), (14, 38)):
+            b.set(cx, 1, cz, "minecraft:cobweb")
+    else:
+        mineshaft_corridor_x(b, 2, 61, 12)
+        mineshaft_corridor_x(b, 2, 61, 52)
+        mineshaft_corridor_z(b, 12, 52, 10)
+        mineshaft_corridor_z(b, 12, 52, 54)
+        mineshaft_room(b, 32, 12, spawn="minecraft:cave_spider")
+        mineshaft_room(b, 32, 52, loot="minecraft:chests/abandoned_mineshaft")
+        chest(b, 8, 1, 50, "minecraft:chests/abandoned_mineshaft")
+        chest(b, 56, 1, 14, "minecraft:chests/abandoned_mineshaft")
+        for cx, cz in ((32, 6), (32, 58), (8, 32), (56, 32)):
+            b.set(cx, 1, cz, "minecraft:cobweb")
     out = os.path.join(RES, "data", "classic_structures", "structure", "mineshaft", f"{name}.nbt")
     write(out, b)
 
@@ -641,34 +783,74 @@ def write_json(path, obj):
         f.write("\n")
 
 
+def swamp_hut_loot():
+    def item(name, weight, min_count=None, max_count=None):
+        entry = {"type": "minecraft:item", "name": f"minecraft:{name}", "weight": weight}
+        if min_count is not None:
+            entry["functions"] = [{
+                "function": "minecraft:set_count",
+                "add": False,
+                "count": {
+                    "type": "minecraft:uniform",
+                    "min": float(min_count),
+                    "max": float(max_count),
+                },
+            }]
+        return entry
+
+    return {
+        "type": "minecraft:chest",
+        "pools": [{
+            "rolls": {"type": "minecraft:uniform", "min": 2.0, "max": 5.0},
+            "bonus_rolls": 0.0,
+            "entries": [
+                item("slime_ball", 8, 1, 3),
+                item("lily_pad", 8, 1, 4),
+                item("spider_eye", 6, 1, 2),
+                item("glow_berries", 6, 2, 5),
+                item("emerald", 2, 1, 2),
+                item("iron_ingot", 2, 1, 2),
+                item("golden_apple", 1),
+                item("name_tag", 1),
+            ],
+        }],
+    }
+
+
 def write_everything():
-    village_variant("plains_hub_1", 1)
-    village_variant("plains_hub_2", 2)
-    village_variant("plains_hub_3", 3)
+    generated_dirs = (
+        os.path.join("data", "classic_structures", "structure"),
+        os.path.join("data", "classic_structures", "worldgen", "template_pool"),
+        os.path.join("data", "classic_structures", "loot_table"),
+        os.path.join("data", "minecraft", "worldgen", "structure"),
+    )
+    for rel in generated_dirs:
+        path = os.path.join(RES, rel)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+
+    for biome, palette in PALETTES.items():
+        for variant in (1, 2, 3):
+            village_variant(f"{biome}_hub_{variant}", variant, palette)
     desert_pyramid()
     jungle_pyramid()
     swamp_hut()
-    mineshaft_variant("shaft_1", 1)
-    mineshaft_variant("shaft_2", 2)
-    mineshaft_variant("shaft_3", 3)
+    for variant in range(1, 6):
+        mineshaft_variant(f"shaft_{variant}", variant)
 
+    write_json(os.path.join(RES, "data", "classic_structures", "loot_table",
+                            "chests", "swamp_hut.json"), swamp_hut_loot())
+
+    villages = {
+        biome: [(f"classic_structures:village/{biome}_hub_{variant}", 1) for variant in (1, 2, 3)]
+        for biome in PALETTES
+    }
+    mineshafts = [(f"classic_structures:mineshaft/shaft_{variant}", 1) for variant in range(1, 6)]
     pools = {
-        "village": ("classic_structures:village/", [
-            ("classic_structures:village/plains_hub_1", 1),
-            ("classic_structures:village/plains_hub_2", 1),
-            ("classic_structures:village/plains_hub_3", 1),
-        ]),
-        "mineshaft": ("classic_structures:mineshaft/", [
-            ("classic_structures:mineshaft/shaft_1", 1),
-            ("classic_structures:mineshaft/shaft_2", 1),
-            ("classic_structures:mineshaft/shaft_3", 1),
-        ]),
+        **{f"village/{biome}": locs for biome, locs in villages.items()},
+        "mineshaft/start": mineshafts,
     }
-    pool_dirs = {
-        "village": "village/town_centers",
-        "mineshaft": "mineshaft/start",
-    }
-    for key, (_, locs) in pools.items():
+    for pool_path, locs in pools.items():
         elements = []
         for loc, weight in locs:
             elements.append({
@@ -681,7 +863,7 @@ def write_everything():
                 "weight": weight,
             })
         write_json(os.path.join(RES, "data", "classic_structures", "worldgen",
-                                "template_pool", pool_dirs[key] + ".json"), {
+                                "template_pool", pool_path + ".json"), {
             "elements": elements,
             "fallback": "minecraft:empty",
         })
@@ -707,7 +889,7 @@ def write_everything():
 
     structure_dir = os.path.join(RES, "data", "minecraft", "worldgen", "structure")
 
-    for biome in ("plains", "desert", "savanna", "snowy", "taiga"):
+    for biome in PALETTES:
         write_json(os.path.join(structure_dir, f"village_{biome}.json"), {
             "type": "minecraft:jigsaw",
             "biomes": f"#minecraft:has_structure/village_{biome}",
@@ -716,7 +898,7 @@ def write_everything():
             "size": 6,
             "spawn_overrides": {},
             "start_height": {"absolute": 0},
-            "start_pool": "classic_structures:village/town_centers",
+            "start_pool": f"classic_structures:village/{biome}",
             "step": "surface_structures",
             "terrain_adaptation": "beard_thin",
             "use_expansion_hack": True,

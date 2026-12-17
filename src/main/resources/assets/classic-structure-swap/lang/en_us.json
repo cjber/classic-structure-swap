@@ -1,0 +1,13 @@
+{
+  "commands.classicswap.list": "Classic Structure Swap replaces: ",
+  "structure.classic_structures.village_plains": "Plains village",
+  "structure.classic_structures.village_desert": "Desert village",
+  "structure.classic_structures.village_savanna": "Savanna village",
+  "structure.classic_structures.village_snowy": "Snowy village",
+  "structure.classic_structures.village_taiga": "Taiga village",
+  "structure.classic_structures.mineshaft": "Mineshaft",
+  "structure.classic_structures.mineshaft_mesa": "Mesa mineshaft",
+  "structure.classic_structures.desert_pyramid": "Desert pyramid",
+  "structure.classic_structures.jungle_pyramid": "Jungle pyramid",
+  "structure.classic_structures.swamp_hut": "Swamp hut"
+}
