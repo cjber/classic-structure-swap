@@ -3,7 +3,7 @@
 [![CI](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/classic-structure-swap)](https://github.com/cjber/classic-structure-swap/releases)
 
-A Fabric mod for Minecraft 1.21.1 that builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
+A Fabric mod for Minecraft 1.21.1 that builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [Modrinth](https://modrinth.com/mod/classic-structure-swap) and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
 
 ![A taiga village around its well](docs/screenshots/taiga-village.png)
 

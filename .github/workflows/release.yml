@@ -113,3 +113,39 @@ jobs:
           game-versions: '1.21.1'
           dependencies: fabric-api(required)
           changelog-file: ${{ runner.temp }}/notes.md
+      - name: Check for the Modrinth project
+        id: modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: build/libs/classic-structure-swap-${{ steps.version.outputs.version }}.jar
+          name: Classic Structure Swap ${{ steps.version.outputs.version }}
+          version: ${{ steps.version.outputs.version }}
+          version-type: release
+          changelog-file: ${{ runner.temp }}/notes.md
+          loaders: fabric
+          game-versions: '1.21.1'
+          java: 21
+          dependencies: fabric-api(required)
+      - name: Submit the Modrinth project for review
+        if: steps.modrinth.outputs.present == 'true'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          api="https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID"
+          status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" "$api" | jq -r .status)
+          if [ "$status" = draft ]; then
+            curl -fsS -X PATCH -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
+              -H 'Content-Type: application/json' -d '{"status":"processing"}' "$api"
+          fi
