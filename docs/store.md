@@ -14,13 +14,29 @@ Biome placement, spacing and locating rules stay the same as vanilla, so structu
 
 ## Screenshots
 
-![A plains village with oak houses, a central well and gravel paths](screenshots/classic-village.png)
+![A plains village with oak houses, a farm and a covered well on gravel paths](screenshots/plains-village.png)
 
-A plains village generated in game from the classic layout.
+A plains village built from the classic layout.
 
-![A stepped sandstone pyramid with four corner towers and terracotta bands](screenshots/classic-desert-pyramid.png)
+![A desert village of sandstone houses, a farm and a covered well on sand paths](screenshots/desert-village.png)
 
-A desert pyramid generated in game from the classic layout.
+A desert village, built from sandstone.
+
+![A snowy village of spruce houses, a farm and a covered well on gravel paths](screenshots/snowy-village.png)
+
+A snowy village, built from spruce wood.
+
+![A stepped sandstone pyramid with four corner towers and terracotta bands](screenshots/desert-pyramid.png)
+
+A desert pyramid with its four towers and stepped roof.
+
+![A mossy cobblestone step pyramid with a stone doorway and a chiseled top](screenshots/jungle-pyramid.png)
+
+A jungle pyramid of mossy cobblestone steps.
+
+![An oak-framed mineshaft tunnel with rails, a cave spider spawner and a torch](screenshots/mineshaft.png)
+
+Inside a mineshaft: oak supports, rails and a cave spider spawner.
 
 ## Install
 

@@ -10,6 +10,7 @@ Fabric mod for Minecraft 1.21.1 (Java 21) that replaces modern generated structu
 - Unit tests: `./gradlew test`
 - Server gametests: `./gradlew runGametest`
 - Client: `./gradlew runClient`
+- Screenshots: `scripts/capture.sh` (Xvfb, sets `CLASSIC_SCREENSHOT`; rewrites `docs/screenshots/`)
 
 ## Conventions
 

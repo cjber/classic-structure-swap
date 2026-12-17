@@ -8,6 +8,7 @@
 - Mineshafts now generate in five layouts instead of three.
 - Swamp huts now have a chest with swamp-themed loot.
 - The `/classicswap list` command reports the replaced structures with translated names.
+- `scripts/capture.sh` regenerates the documentation screenshots in a headless client.
 
 ### Fixed
 

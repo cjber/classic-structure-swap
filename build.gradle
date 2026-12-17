@@ -23,6 +23,17 @@ test {
 	useJUnitPlatform()
 }
 
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"classic-structure-swap" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
 fabricApi {
 	configureTests {
 		createSourceSet = true
