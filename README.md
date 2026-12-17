@@ -5,7 +5,7 @@
 
 A Fabric mod for Minecraft 1.21.1 that builds villages, mineshafts, desert and jungle pyramids and swamp huts in the layouts they had in older versions. Structures appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks.
 
-![A plains village: a covered well in the middle, gravel streets, oak houses and a wheat farm](docs/screenshots/plains-village.png)
+![A plains village: gravel streets, oak houses and wheat farms](docs/screenshots/plains-village.png)
 
 ## Install
 

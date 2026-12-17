@@ -39,7 +39,7 @@ public final class ScreenshotMode {
 
     private static final String STRUCTURE = "structure:";
 
-    private static final double[] VILLAGE_EYE = {60, 58, 135};
+    private static final double[] VILLAGE_EYE = {60, 40, 112};
     private static final double[] VILLAGE_TARGET = {60, 0, 62};
 
     private static final List<Shot> ALL_SHOTS = List.of(

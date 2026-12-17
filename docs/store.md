@@ -8,7 +8,7 @@ Every village starts at a well. Streets run out from it, branch at crossings and
 
 Plains, desert, savanna, taiga and snowy villages each use their own wood, stone and street block. Houses have beds, workstations and loot chests, and villagers come with a matching profession.
 
-![A plains village: a covered well in the middle, gravel streets, oak houses and a wheat farm](screenshots/plains-village.png)
+![A plains village: gravel streets, oak houses and wheat farms](screenshots/plains-village.png)
 
 A plains village.
 
