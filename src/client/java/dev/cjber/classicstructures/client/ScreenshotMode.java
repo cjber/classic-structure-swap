@@ -56,7 +56,7 @@ public final class ScreenshotMode {
         if (wanted == null || wanted.isBlank()) {
             return ALL_SHOTS;
         }
-        List<String> names = List.of(wanted.split(","));
+        List<String> names = java.util.Arrays.stream(wanted.split(",")).map(String::trim).toList();
         return ALL_SHOTS.stream().filter(shot -> names.contains(shot.name)).toList();
     }
 

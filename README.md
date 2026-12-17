@@ -17,9 +17,9 @@ On a server only the server needs the mod. Players joining do not need it instal
 
 ## Villages
 
-Every village is small and starts at a well with a stone rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest and wheat, carrot and potato farms with a water channel. Which buildings appear and where is different in every village.
+Every village is small and starts at a well with a rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest, and farms of wheat, carrots and potatoes with a water channel. Which buildings appear and where is different in every village.
 
-Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, workstations and loot chests, and villagers come with a matching profession.
+Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, some buildings have workstations or loot chests, and villagers live in the village.
 
 ![A plains village of oak buildings](docs/screenshots/plains-village.png)
 

@@ -329,7 +329,6 @@ def well(b, x0, z0, p):
         b.set(x, 1, z, bname(p["fence"]))
         b.set(x, 2, z, bname(p["fence"]))
     b.fill(x0, 3, z0, x0 + 3, 3, z0 + 3, slab(p["slab"]))
-    b.fill(x0 + 1, 3, z0 + 1, x0 + 2, 3, z0 + 2, slab(p["slab"]))
 
 
 def blacksmith(b, x, z, p, w=9, d=7):
