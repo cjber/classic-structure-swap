@@ -6,8 +6,7 @@
 
 ### Added
 
-- Villages now grow outward from a well along branching dirt path streets with lamp posts. Each biome has 10 building types: huts, small houses, a large house, a library, a church with a bell tower, a butcher, a smithy and farms.
-- Villages generate in plains, desert, savanna, taiga and snowy biomes, each with its own materials.
+- Villages now grow outward from a well along branching path streets with lamp posts. The streets are dirt path, or sandstone in the desert. Plains, desert, savanna, taiga and snowy villages each have huts, small houses, a large house, a library, a church with a bell tower, a butcher, a smithy and farms.
 
 ### Changed
 
