@@ -1,6 +1,6 @@
 {
   "name": "Classic Structure Swap",
-  "summary": "Villages, mineshafts, pyramids and swamp huts built in their older layouts.",
+  "summary": "Villages built the way they were before 1.14: a well, dirt path streets and small farms.",
   "categories": [
     "adventure",
     "worldgen"
@@ -21,7 +21,7 @@
   "gallery": [
     {
       "file": "screenshots/plains-village.png",
-      "caption": "A plains village with a well, gravel streets, houses and a farm"
+      "caption": "A plains village around its well"
     },
     {
       "file": "screenshots/desert-village.png",
@@ -37,23 +37,7 @@
     },
     {
       "file": "screenshots/snowy-village.png",
-      "caption": "A snowy village with snow on the roofs"
-    },
-    {
-      "file": "screenshots/mineshaft.png",
-      "caption": "Inside a mineshaft with oak supports, rails and a cave spider spawner"
-    },
-    {
-      "file": "screenshots/desert-pyramid.png",
-      "caption": "A desert pyramid with four towers and a stepped roof"
-    },
-    {
-      "file": "screenshots/jungle-pyramid.png",
-      "caption": "A jungle pyramid of mossy cobblestone steps"
-    },
-    {
-      "file": "screenshots/swamp-hut.png",
-      "caption": "A swamp hut on stilts"
+      "caption": "A snowy village built from plains materials"
     }
   ]
 }
