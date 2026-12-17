@@ -281,7 +281,7 @@ def place_bed(b, x, z, w, d, door_side, p):
     b.set(hx, 1, hz, bed(p["bed"], facing, "head"))
 
 
-def house(b, x, z, w, d, p, door_side="south", loot=None, torch_inside=True):
+def house(b, x, z, w, d, p, door_side="south", loot=None, torch_inside=True, bed=True):
     x2, z2 = x + w - 1, z + d - 1
     # foundation and floor
     b.fill(x, 0, z, x2, 0, z2, bname(p["floor"]))
@@ -334,7 +334,7 @@ def house(b, x, z, w, d, p, door_side="south", loot=None, torch_inside=True):
         b.set(tx, 1, tz, "minecraft:torch")
     if loot and w >= 5 and d >= 5:
         chest(b, x + 1, 1, z + 1, loot)
-    if w >= 5 and d >= 5:
+    if bed and w >= 5 and d >= 5:
         place_bed(b, x, z, w, d, door_side, p)
 
 
@@ -421,57 +421,243 @@ def villager(b, x, z, p, profession="none", baby=False):
     b.entity(x, 1, z, nbt_data)
 
 
-def add_villagers(b, p):
-    villager(b, 16, 20, p)
-    villager(b, 24, 21, p, profession="farmer")
-    villager(b, 20, 16, p)
-    villager(b, 20, 25, p, baby=True)
+# ---------------------------------------------------------------- villages
+# A village is a jigsaw: a town centre with a well, streets that branch at crossings, and
+# buildings that hang off the street sides. Every building has its door on the south face and a
+# jigsaw one row in front of it; the street side jigsaws join to that.
+
+HOUSE_POOL = [("small_house_1", 3), ("small_house_2", 3), ("small_house_3", 2),
+              ("large_house", 2), ("library", 1), ("church", 1), ("butcher", 1),
+              ("smithy", 2), ("farm_small", 3), ("farm_large", 2)]
+STREET_POOL = [("street_long", 4), ("street_short", 2), ("street_crossing", 2)]
+TOWN_CENTERS = [("town_center_1", 1), ("town_center_2", 1)]
+ENTRANCE = "classic_structures:building_entrance"
+STREET = "classic_structures:street"
 
 
-def village_variant(name, variant, p):
-    sx = sz = 41
-    sy = 12
-    b = Builder(sx, sy, sz)
-    # clear air above ground inside the whole village footprint
-    b.clear(0, 1, 0, sx - 1, sy - 1, sz - 1)
-    cx = cz = 20
-    # crossroads
-    for x in range(4, 37):
-        for z in range(cx - 1, cx + 2):
-            b.set(x, 0, z, bname(p["path"]))
-    for z in range(4, 37):
-        for x in range(cz - 1, cz + 2):
-            b.set(x, 0, z, bname(p["path"]))
-    b.fill(cx - 3, 0, cz - 3, cx + 3, 0, cz + 3, bname(p["path"]))
-    well(b, cx, cz, p)
+def village_pool(biome, kind):
+    return f"classic_structures:village/{biome}/{kind}"
 
-    if variant == 1:
-        house(b, 5, 5, 7, 5, p, door_side="south", loot=p["loot"])
-        house(b, 28, 5, 7, 5, p, door_side="south")
-        farm(b, 7, 27, 7, 7, p)
-        house(b, 28, 28, 7, 6, p, door_side="north")
-        blacksmith(b, 26, 11, p, 9, 7)
-        house(b, 5, 29, 5, 5, p, door_side="east")
-    elif variant == 2:
-        blacksmith(b, 5, 5, p, 9, 7)
-        house(b, 27, 5, 7, 5, p, door_side="south", loot=p["loot"])
-        farm(b, 5, 27, 7, 6, p)
-        house(b, 13, 27, 5, 7, p, door_side="north")
-        house(b, 27, 26, 7, 6, p, door_side="north")
-        house(b, 27, 14, 5, 5, p, door_side="west")
-    else:
-        house(b, 6, 6, 6, 5, p, door_side="south")
-        house(b, 27, 6, 7, 5, p, door_side="south", loot=p["loot"])
-        house(b, 11, 27, 7, 6, p, door_side="north")
-        farm(b, 27, 27, 8, 7, p)
-        blacksmith(b, 5, 12, p, 9, 7)
-        house(b, 29, 12, 5, 6, p, door_side="west")
-    # torches on path corners
-    for tx, tz in ((4, 19), (36, 21), (19, 4), (21, 36)):
-        b.set(tx, 1, tz, "minecraft:torch")
-    add_villagers(b, p)
-    out = os.path.join(RES, "data", "classic_structures", "structure", "village", f"{name}.nbt")
-    write(out, b)
+
+def jigsaw(b, x, z, facing, name, target, pool, p):
+    b.set(x, 0, z, ("minecraft:jigsaw", {"orientation": f"{facing}_up"}), {
+        "id": "minecraft:jigsaw",
+        "name": name,
+        "target": target,
+        "pool": pool,
+        "final_state": bname(p["path"]),
+        "joint": "aligned",
+    })
+
+
+def piece_height(w, d):
+    return 4 + min(w, d) // 2 + 3
+
+
+def building(w, d, p, height=None):
+    """An empty building piece: the footprint plus the jigsaw row in front of the door."""
+    b = Builder(w, height or piece_height(w, d), d + 1)
+    b.clear(0, 1, 0, w - 1, b.size[1] - 1, d)
+    return b
+
+
+def entrance(b, x, z, p):
+    jigsaw(b, x, z, "south", ENTRANCE, ENTRANCE, "minecraft:empty", p)
+
+
+def street_lamp(b, x, z, p):
+    b.set(x, 1, z, bname(p["fence"]))
+    b.set(x, 2, z, bname(p["fence"]))
+    b.set(x, 3, z, "minecraft:torch")
+
+
+def town_center(p, biome, variant):
+    size = 9 if variant == 1 else 11
+    mid = size // 2
+    b = Builder(size, 7, size)
+    b.clear(0, 1, 0, size - 1, 6, size - 1)
+    b.fill(0, 0, 0, size - 1, 0, size - 1, bname(p["path"]))
+    well(b, mid, mid, p)
+    if variant == 2:
+        for cx, cz in ((1, 1), (size - 2, 1), (1, size - 2), (size - 2, size - 2)):
+            street_lamp(b, cx, cz, p)
+    for facing, x, z in (("north", mid, 0), ("south", mid, size - 1),
+                         ("west", 0, mid), ("east", size - 1, mid)):
+        jigsaw(b, x, z, facing, STREET, STREET, village_pool(biome, "streets"), p)
+    villager(b, mid, 2 if variant == 1 else 3, p)
+    return b
+
+
+def street(p, biome, length, crossing=False):
+    streets = village_pool(biome, "streets")
+    houses = village_pool(biome, "houses")
+    if crossing:
+        b = Builder(3, 1, 3)
+        b.fill(0, 0, 0, 2, 0, 2, bname(p["path"]))
+        jigsaw(b, 1, 0, "north", STREET, STREET, streets, p)
+        jigsaw(b, 1, 2, "south", STREET, STREET, streets, p)
+        jigsaw(b, 0, 1, "west", STREET, STREET, streets, p)
+        jigsaw(b, 2, 1, "east", STREET, STREET, streets, p)
+        return b
+    b = Builder(3, 4, length)
+    b.clear(0, 1, 0, 2, 3, length - 1)
+    b.fill(0, 0, 0, 2, 0, length - 1, bname(p["path"]))
+    jigsaw(b, 1, 0, "north", STREET, STREET, streets, p)
+    jigsaw(b, 1, length - 1, "south", STREET, STREET, streets, p)
+    rows = (3, length - 4) if length > 10 else (2,)
+    for z in rows:
+        jigsaw(b, 0, z, "west", ENTRANCE, ENTRANCE, houses, p)
+        jigsaw(b, 2, z, "east", ENTRANCE, ENTRANCE, houses, p)
+    street_lamp(b, 0, length // 2 + (1 if length > 10 else 2), p)
+    return b
+
+
+def street_end(p):
+    b = Builder(3, 4, 3)
+    b.clear(0, 1, 0, 2, 3, 2)
+    b.fill(0, 0, 0, 2, 0, 2, bname(p["path"]))
+    street_lamp(b, 1, 2, p)
+    jigsaw(b, 1, 0, "north", STREET, STREET, "minecraft:empty", p)
+    return b
+
+
+def cottage(p, w, d, loot=None, extra=None):
+    b = building(w, d, p)
+    house(b, 0, 0, w, d, p, door_side="south", loot=loot)
+    if extra:
+        extra(b)
+    villager(b, w - 2, d - 2, p)
+    entrance(b, w // 2, d, p)
+    return b
+
+
+def large_house(p):
+    w, d = 9, 7
+    b = building(w, d, p)
+    house(b, 0, 0, w, d, p, door_side="south", loot=p["loot"])
+    b.set(w - 5, 1, 1, bed(p["bed"], "east", "foot"))
+    b.set(w - 4, 1, 1, bed(p["bed"], "east", "head"))
+    b.set(w - 2, 1, 3, ("minecraft:furnace", {"facing": "west", "lit": "false"}))
+    villager(b, 3, 4, p)
+    villager(b, 5, 4, p, baby=True)
+    entrance(b, w // 2, d, p)
+    return b
+
+
+def library(p):
+    w, d = 9, 7
+    b = building(w, d, p)
+    house(b, 0, 0, w, d, p, door_side="south", bed=False)
+    for x in range(1, w - 1):
+        for y in (1, 2):
+            b.set(x, y, 1, "minecraft:bookshelf")
+    for z in (3, 4):
+        for y in (1, 2):
+            b.set(w - 2, y, z, "minecraft:bookshelf")
+    b.set(w // 2, 1, 3, ("minecraft:lectern", {"facing": "south", "has_book": "false", "powered": "false"}))
+    b.set(2, 1, 4, "minecraft:crafting_table")
+    villager(b, w // 2, 4, p, profession="librarian")
+    entrance(b, w // 2, d, p)
+    return b
+
+
+def butcher(p):
+    w, d = 7, 7
+    b = building(w, d, p)
+    house(b, 0, 0, w, d, p, door_side="south", bed=False)
+    b.set(1, 1, 1, ("minecraft:smoker", {"facing": "south", "lit": "false"}))
+    b.set(2, 1, 1, ("minecraft:smoker", {"facing": "south", "lit": "false"}))
+    b.set(w - 2, 1, 1, ("minecraft:cauldron"))
+    b.set(w - 2, 1, 3, bname("hay_block"))
+    chest(b, 1, 1, 3, "minecraft:chests/village/village_butcher")
+    villager(b, 3, 4, p, profession="butcher")
+    entrance(b, w // 2, d, p)
+    return b
+
+
+def church(p):
+    w, tower, nave = 5, 5, 6
+    d = tower + nave
+    b = building(w, d, p, height=11)
+    # bell tower at the back
+    for y in range(1, 8):
+        for x in range(w):
+            for z in range(tower):
+                if x in (0, w - 1) or z in (0, tower - 1):
+                    corner = x in (0, w - 1) and z in (0, tower - 1)
+                    b.set(x, y, z, pillar(p["log"]) if corner else bname(p["base"]))
+    b.fill(0, 0, 0, w - 1, 0, tower - 1, bname(p["floor"]))
+    b.set(2, 5, 0, "minecraft:glass_pane")
+    b.set(0, 5, 2, "minecraft:glass_pane")
+    b.set(w - 1, 5, 2, "minecraft:glass_pane")
+    b.fill(0, 8, 0, w - 1, 8, tower - 1, slab(p["slab"]))
+    b.set(2, 9, 2, slab(p["slab"]))
+    b.set(2, 1, 2, ("minecraft:bell", {"attachment": "floor", "facing": "north"}))
+    # nave
+    house(b, 0, tower, w, nave, p, door_side="south", bed=False)
+    for y in (1, 2):
+        b.air(2, y, tower)
+        b.air(2, y, tower - 1)
+    b.set(2, 1, tower + 1, ("minecraft:brewing_stand", {"has_bottle_0": "false", "has_bottle_1": "false", "has_bottle_2": "false"}))
+    for z in (tower + 2, tower + 4):
+        b.set(1, 1, z, stairs(p["stairs"], "east"))
+        b.set(3, 1, z, stairs(p["stairs"], "west"))
+    villager(b, 2, tower + 4, p, profession="cleric")
+    entrance(b, 2, d, p)
+    return b
+
+
+def smithy(p):
+    w, d = 9, 7
+    b = Builder(w, piece_height(w, d), d + 1)
+    b.clear(0, 1, 0, w - 1, b.size[1] - 1, d)
+    blacksmith(b, 0, 1, p, w, d)
+    villager(b, 4, 4, p, profession="armorer")
+    jigsaw(b, w // 2, 0, "north", ENTRANCE, ENTRANCE, "minecraft:empty", p)
+    return b
+
+
+def farm_piece(p, w, d):
+    b = Builder(w + 1, 4, d + 1)
+    b.clear(0, 1, 0, w, 3, d)
+    farm(b, 0, 0, w, d, p)
+    villager(b, w // 2, d // 2, p, profession="farmer")
+    entrance(b, w // 2, d, p)
+    return b
+
+
+def village_pieces(biome, p):
+    def small_1(b):
+        b.set(1, 1, 3, ("minecraft:crafting_table"))
+
+    def small_3(b):
+        b.set(1, 1, 3, ("minecraft:furnace", {"facing": "east", "lit": "false"}))
+
+    return {
+        "town_center_1": town_center(p, biome, 1),
+        "town_center_2": town_center(p, biome, 2),
+        "street_long": street(p, biome, 15),
+        "street_short": street(p, biome, 9),
+        "street_crossing": street(p, biome, 3, crossing=True),
+        "street_end": street_end(p),
+        "small_house_1": cottage(p, 5, 5, extra=small_1),
+        "small_house_2": cottage(p, 6, 5, loot=p["loot"]),
+        "small_house_3": cottage(p, 7, 5, extra=small_3),
+        "large_house": large_house(p),
+        "library": library(p),
+        "church": church(p),
+        "butcher": butcher(p),
+        "smithy": smithy(p),
+        "farm_small": farm_piece(p, 7, 7),
+        "farm_large": farm_piece(p, 9, 11),
+    }
+
+
+def write_villages():
+    for biome, p in PALETTES.items():
+        for name, b in village_pieces(biome, p).items():
+            write(os.path.join(RES, "data", "classic_structures", "structure", "village",
+                               biome, f"{name}.nbt"), b)
 
 
 # ---------------------------------------------------------------- desert pyramid
@@ -829,9 +1015,7 @@ def write_everything():
         if os.path.isdir(path):
             shutil.rmtree(path)
 
-    for biome, palette in PALETTES.items():
-        for variant in (1, 2, 3):
-            village_variant(f"{biome}_hub_{variant}", variant, palette)
+    write_villages()
     desert_pyramid()
     jungle_pyramid()
     swamp_hut()
@@ -841,51 +1025,39 @@ def write_everything():
     write_json(os.path.join(RES, "data", "classic_structures", "loot_table",
                             "chests", "swamp_hut.json"), swamp_hut_loot())
 
-    villages = {
-        biome: [(f"classic_structures:village/{biome}_hub_{variant}", 1) for variant in (1, 2, 3)]
-        for biome in PALETTES
-    }
-    mineshafts = [(f"classic_structures:mineshaft/shaft_{variant}", 1) for variant in range(1, 6)]
-    pools = {
-        **{f"village/{biome}": locs for biome, locs in villages.items()},
-        "mineshaft/start": mineshafts,
-    }
-    for pool_path, locs in pools.items():
-        elements = []
-        for loc, weight in locs:
-            elements.append({
+    def pool_file(path, locs, projection="rigid", fallback="minecraft:empty"):
+        write_json(os.path.join(RES, "data", "classic_structures", "worldgen",
+                                "template_pool", path + ".json"), {
+            "elements": [{
                 "element": {
                     "element_type": "minecraft:legacy_single_pool_element",
                     "location": loc,
                     "processors": {"processors": []},
-                    "projection": "rigid",
+                    "projection": projection,
                 },
                 "weight": weight,
-            })
-        write_json(os.path.join(RES, "data", "classic_structures", "worldgen",
-                                "template_pool", pool_path + ".json"), {
-            "elements": elements,
-            "fallback": "minecraft:empty",
+            } for loc, weight in locs],
+            "fallback": fallback,
         })
+
+    for biome in PALETTES:
+        def piece(name, weight):
+            return (f"classic_structures:village/{biome}/{name}", weight)
+
+        pool_file(f"village/{biome}/town_centers", [piece(n, w) for n, w in TOWN_CENTERS])
+        pool_file(f"village/{biome}/streets", [piece(n, w) for n, w in STREET_POOL],
+                  "terrain_matching", village_pool(biome, "terminators"))
+        pool_file(f"village/{biome}/terminators", [piece("street_end", 1)], "terrain_matching")
+        pool_file(f"village/{biome}/houses", [piece(n, w) for n, w in HOUSE_POOL])
+    pool_file("mineshaft/start", [(f"classic_structures:mineshaft/shaft_{variant}", 1)
+                                  for variant in range(1, 6)])
     single_pools = {
         "desert_pyramid": "classic_structures:desert_pyramid",
         "jungle_pyramid": "classic_structures:jungle_pyramid",
         "swamp_hut": "classic_structures:swamp_hut",
     }
     for key, loc in single_pools.items():
-        write_json(os.path.join(RES, "data", "classic_structures", "worldgen",
-                                "template_pool", key + ".json"), {
-            "elements": [{
-                "element": {
-                    "element_type": "minecraft:legacy_single_pool_element",
-                    "location": loc,
-                    "processors": {"processors": []},
-                    "projection": "rigid",
-                },
-                "weight": 1,
-            }],
-            "fallback": "minecraft:empty",
-        })
+        pool_file(key, [(loc, 1)])
 
     structure_dir = os.path.join(RES, "data", "minecraft", "worldgen", "structure")
 
@@ -895,10 +1067,10 @@ def write_everything():
             "biomes": f"#minecraft:has_structure/village_{biome}",
             "max_distance_from_center": 80,
             "project_start_to_heightmap": "WORLD_SURFACE_WG",
-            "size": 6,
+            "size": 7,
             "spawn_overrides": {},
-            "start_height": {"absolute": 0},
-            "start_pool": f"classic_structures:village/{biome}",
+            "start_height": {"absolute": -1},
+            "start_pool": village_pool(biome, "town_centers"),
             "step": "surface_structures",
             "terrain_adaptation": "beard_thin",
             "use_expansion_hack": True,

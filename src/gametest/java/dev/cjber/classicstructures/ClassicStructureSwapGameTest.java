@@ -32,16 +32,23 @@ public class ClassicStructureSwapGameTest implements FabricGameTest {
     private static final List<String> SWAPPED = StructureCatalog.SWAPPED_STRUCTURES;
 
     private static final Map<String, String> EXPECTED_POOLS = Map.ofEntries(
-            Map.entry("minecraft:village_plains", "classic_structures:village/plains"),
-            Map.entry("minecraft:village_desert", "classic_structures:village/desert"),
-            Map.entry("minecraft:village_savanna", "classic_structures:village/savanna"),
-            Map.entry("minecraft:village_snowy", "classic_structures:village/snowy"),
-            Map.entry("minecraft:village_taiga", "classic_structures:village/taiga"),
+            Map.entry("minecraft:village_plains", "classic_structures:village/plains/town_centers"),
+            Map.entry("minecraft:village_desert", "classic_structures:village/desert/town_centers"),
+            Map.entry("minecraft:village_savanna", "classic_structures:village/savanna/town_centers"),
+            Map.entry("minecraft:village_snowy", "classic_structures:village/snowy/town_centers"),
+            Map.entry("minecraft:village_taiga", "classic_structures:village/taiga/town_centers"),
             Map.entry("minecraft:mineshaft", "classic_structures:mineshaft/start"),
             Map.entry("minecraft:mineshaft_mesa", "classic_structures:mineshaft/start"),
             Map.entry("minecraft:desert_pyramid", "classic_structures:desert_pyramid"),
             Map.entry("minecraft:jungle_pyramid", "classic_structures:jungle_pyramid"),
             Map.entry("minecraft:swamp_hut", "classic_structures:swamp_hut"));
+
+    private static final List<String> BIOMES =
+            List.of("plains", "desert", "savanna", "taiga", "snowy");
+    private static final List<String> VILLAGE_PIECES = List.of(
+            "town_center_1", "town_center_2", "street_long", "street_short", "street_crossing",
+            "street_end", "small_house_1", "small_house_2", "small_house_3", "large_house",
+            "library", "church", "butcher", "smithy", "farm_small", "farm_large");
 
     private record Scan(Set<Block> blocks, Set<String> lootTables) {}
 
@@ -75,22 +82,13 @@ public class ClassicStructureSwapGameTest implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void templatesLoad(TestContext test) {
-        String[] templates = {
-                "village/plains_hub_1",
-                "village/plains_hub_2",
-                "village/plains_hub_3",
-                "village/desert_hub_1",
-                "village/desert_hub_2",
-                "village/desert_hub_3",
-                "village/savanna_hub_1",
-                "village/savanna_hub_2",
-                "village/savanna_hub_3",
-                "village/taiga_hub_1",
-                "village/taiga_hub_2",
-                "village/taiga_hub_3",
-                "village/snowy_hub_1",
-                "village/snowy_hub_2",
-                "village/snowy_hub_3",
+        List<String> templates = new java.util.ArrayList<>();
+        for (String biome : BIOMES) {
+            for (String piece : VILLAGE_PIECES) {
+                templates.add("village/" + biome + "/" + piece);
+            }
+        }
+        templates.addAll(List.of(
                 "mineshaft/shaft_1",
                 "mineshaft/shaft_2",
                 "mineshaft/shaft_3",
@@ -98,8 +96,7 @@ public class ClassicStructureSwapGameTest implements FabricGameTest {
                 "mineshaft/shaft_5",
                 "desert_pyramid",
                 "jungle_pyramid",
-                "swamp_hut",
-        };
+                "swamp_hut"));
         for (String template : templates) {
             Identifier id = Identifier.of("classic_structures", template);
             var loaded = test.getWorld().getServer().getStructureTemplateManager()
@@ -134,10 +131,14 @@ public class ClassicStructureSwapGameTest implements FabricGameTest {
     }
 
     private static void loadChunks(TestContext test, int x, int z) {
+        loadChunks(test, x, z, 8);
+    }
+
+    private static void loadChunks(TestContext test, int x, int z, int radius) {
         int chunkX = x >> 4;
         int chunkZ = z >> 4;
-        for (int cx = chunkX - 5; cx <= chunkX + 5; cx++) {
-            for (int cz = chunkZ - 5; cz <= chunkZ + 5; cz++) {
+        for (int cx = chunkX - radius; cx <= chunkX + radius; cx++) {
+            for (int cz = chunkZ - radius; cz <= chunkZ + radius; cz++) {
                 test.getWorld().getChunk(cx, cz);
             }
         }
@@ -201,66 +202,108 @@ public class ClassicStructureSwapGameTest implements FabricGameTest {
 
     private static Scan checkVillage(TestContext test, String structure, int x, int z, Block... expected) {
         int y = place(test, structure, x, z);
-        Scan scan = scan(test, x, y, z, 45, 14, 45);
+        Scan scan = scan(test, x, y - 4, z, 90, 18, 90);
         assertHas(test, scan, structure, expected);
-        int villagers = countEntities(test, x, y, z, 45, 14, 45, VillagerEntity.class);
-        test.assertTrue(villagers > 0, structure + " generated no villagers");
+        int villagers = countEntities(test, x, y, z, 90, 18, 90, VillagerEntity.class);
+        test.assertTrue(villagers >= 3, structure + " generated " + villagers + " villagers");
         return scan;
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void plainsVillageGeneratesClassicLayout(TestContext test) {
-        Scan scan = checkVillage(test, "minecraft:village_plains", 400, 400,
-                Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB,
-                Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_FENCE, Blocks.OAK_STAIRS,
-                Blocks.OAK_DOOR, Blocks.WHITE_BED, Blocks.WATER, Blocks.FARMLAND,
-                Blocks.WHEAT, Blocks.CHEST, Blocks.CRAFTING_TABLE, Blocks.FURNACE,
-                Blocks.BLAST_FURNACE, Blocks.GRINDSTONE, Blocks.SMITHING_TABLE,
-                Blocks.COMPOSTER, Blocks.TORCH, Blocks.GLASS_PANE);
-        assertLoot(test, scan, "plains village",
-                "minecraft:chests/village/village_plains_house",
-                "minecraft:chests/village/village_weaponsmith");
+        checkVillage(test, "minecraft:village_plains", 400, 400,
+                Blocks.GRAVEL, Blocks.COBBLESTONE_SLAB, Blocks.OAK_PLANKS, Blocks.OAK_LOG,
+                Blocks.OAK_FENCE, Blocks.OAK_STAIRS, Blocks.OAK_DOOR, Blocks.WATER, Blocks.TORCH);
         test.complete();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void desertVillageGeneratesClassicLayout(TestContext test) {
-        Scan scan = checkVillage(test, "minecraft:village_desert", 1000, 400,
+        checkVillage(test, "minecraft:village_desert", 1000, 400,
                 Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE,
                 Blocks.SANDSTONE_STAIRS, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR,
-                Blocks.YELLOW_BED, Blocks.WATER, Blocks.FARMLAND, Blocks.WHEAT,
-                Blocks.CHEST, Blocks.COMPOSTER, Blocks.SANDSTONE_SLAB);
-        assertLoot(test, scan, "desert village", "minecraft:chests/village/village_desert_house");
+                Blocks.WATER, Blocks.SANDSTONE_SLAB);
         test.complete();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void savannaVillageGeneratesClassicLayout(TestContext test) {
-        Scan scan = checkVillage(test, "minecraft:village_savanna", 1000, 600,
+        checkVillage(test, "minecraft:village_savanna", 1000, 600,
                 Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS,
-                Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.COARSE_DIRT,
-                Blocks.ORANGE_BED, Blocks.FARMLAND, Blocks.CHEST, Blocks.COMPOSTER);
-        assertLoot(test, scan, "savanna village", "minecraft:chests/village/village_savanna_house");
+                Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.COARSE_DIRT, Blocks.WATER);
         test.complete();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void taigaVillageGeneratesClassicLayout(TestContext test) {
-        Scan scan = checkVillage(test, "minecraft:village_taiga", 1000, 800,
+        checkVillage(test, "minecraft:village_taiga", 1000, 800,
                 Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS,
-                Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.BROWN_BED,
-                Blocks.FARMLAND, Blocks.CHEST, Blocks.COMPOSTER);
-        assertLoot(test, scan, "taiga village", "minecraft:chests/village/village_taiga_house");
+                Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.GRAVEL, Blocks.WATER);
         test.complete();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
     public void snowyVillageGeneratesClassicLayout(TestContext test) {
-        Scan scan = checkVillage(test, "minecraft:village_snowy", 1000, 1000,
-                Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SNOW,
-                Blocks.LIGHT_BLUE_BED, Blocks.SPRUCE_FENCE, Blocks.FARMLAND,
-                Blocks.CHEST, Blocks.COMPOSTER);
-        assertLoot(test, scan, "snowy village", "minecraft:chests/village/village_snowy_house");
+        checkVillage(test, "minecraft:village_snowy", 1000, 1000,
+                Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SNOW, Blocks.SPRUCE_FENCE,
+                Blocks.SPRUCE_DOOR, Blocks.GRAVEL, Blocks.WATER);
+        test.complete();
+    }
+
+    private static Scan checkPiece(TestContext test, String biome, String piece, int x, int z,
+            Block... expected) {
+        loadChunks(test, x, z, 2);
+        int y = test.getWorld().getTopY(Heightmap.Type.WORLD_SURFACE_WG, x, z);
+        var server = test.getWorld().getServer();
+        server.getCommandManager().executeWithPrefix(
+                server.getCommandSource().withWorld(test.getWorld())
+                        .withPosition(Vec3d.ofCenter(new BlockPos(x, y, z))),
+                "place template classic_structures:village/" + biome + "/" + piece + " " + x + " "
+                        + y + " " + z);
+        Scan scan = scan(test, x + 6, y + 5, z + 6, 8, 8, 8);
+        assertHas(test, scan, biome + " " + piece, expected);
+        return scan;
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 400)
+    public void villageBuildingsHoldTheirFurnishings(TestContext test) {
+        record Palette(String biome, Block door, Block bed, Block fence, String loot) {}
+        List<Palette> palettes = List.of(
+                new Palette("plains", Blocks.OAK_DOOR, Blocks.WHITE_BED, Blocks.OAK_FENCE,
+                        "village_plains_house"),
+                new Palette("desert", Blocks.ACACIA_DOOR, Blocks.YELLOW_BED, Blocks.ACACIA_FENCE,
+                        "village_desert_house"),
+                new Palette("savanna", Blocks.ACACIA_DOOR, Blocks.ORANGE_BED, Blocks.ACACIA_FENCE,
+                        "village_savanna_house"),
+                new Palette("taiga", Blocks.SPRUCE_DOOR, Blocks.BROWN_BED, Blocks.SPRUCE_FENCE,
+                        "village_taiga_house"),
+                new Palette("snowy", Blocks.SPRUCE_DOOR, Blocks.LIGHT_BLUE_BED, Blocks.SPRUCE_FENCE,
+                        "village_snowy_house"));
+        int x = 200;
+        for (Palette p : palettes) {
+            int z = 1400;
+            Scan house = checkPiece(test, p.biome(), "small_house_2", x, z += 24, p.door(),
+                    p.bed(), Blocks.CHEST, Blocks.GLASS_PANE, Blocks.TORCH);
+            assertLoot(test, house, p.biome() + " house", "minecraft:chests/village/" + p.loot());
+            checkPiece(test, p.biome(), "large_house", x, z += 24, p.door(), p.bed(),
+                    Blocks.FURNACE, Blocks.CHEST);
+            checkPiece(test, p.biome(), "library", x, z += 24, Blocks.BOOKSHELF, Blocks.LECTERN,
+                    Blocks.CRAFTING_TABLE);
+            Scan butcher = checkPiece(test, p.biome(), "butcher", x, z += 24, Blocks.SMOKER,
+                    Blocks.HAY_BLOCK, Blocks.CAULDRON);
+            assertLoot(test, butcher, p.biome() + " butcher",
+                    "minecraft:chests/village/village_butcher");
+            Scan smithy = checkPiece(test, p.biome(), "smithy", x, z += 24, Blocks.BLAST_FURNACE,
+                    Blocks.GRINDSTONE, Blocks.SMITHING_TABLE, Blocks.LAVA, Blocks.FURNACE);
+            assertLoot(test, smithy, p.biome() + " smithy",
+                    "minecraft:chests/village/village_weaponsmith");
+            checkPiece(test, p.biome(), "church", x, z += 24, Blocks.BELL, Blocks.BREWING_STAND);
+            checkPiece(test, p.biome(), "farm_small", x, z += 24, Blocks.FARMLAND, Blocks.WHEAT,
+                    Blocks.WATER, Blocks.COMPOSTER, p.fence());
+            checkPiece(test, p.biome(), "farm_large", x, z += 24, Blocks.FARMLAND, Blocks.WHEAT,
+                    Blocks.WATER, Blocks.COMPOSTER);
+            x += 24;
+        }
         test.complete();
     }
 
