@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Added
 
 - Villages in plains, desert, savanna, taiga and snowy biomes now use matching wood and stone palettes, with beds, workstations, composters, villagers and biome-matched loot chests.
