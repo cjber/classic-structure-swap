@@ -3,9 +3,9 @@
 [![CI](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/classic-structure-swap)](https://github.com/cjber/classic-structure-swap/releases)
 
-A Fabric mod for Minecraft 1.21.1 that builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks.
+A Fabric mod for Minecraft 1.21.1 that builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
 
-![A plains village around its well](docs/screenshots/plains-village.png)
+![A taiga village around its well](docs/screenshots/taiga-village.png)
 
 ## Install
 
@@ -17,9 +17,13 @@ On a server only the server needs the mod. Players joining do not need it instal
 
 ## Villages
 
-Every village is small, about ten to twenty buildings. It starts at a well with a stone rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest and wheat, carrot and potato farms with a water channel. Which buildings appear and where is different in every village.
+Every village is small and starts at a well with a stone rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest and wheat, carrot and potato farms with a water channel. Which buildings appear and where is different in every village.
 
 Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, workstations and loot chests, and villagers come with a matching profession.
+
+![A plains village of oak buildings](docs/screenshots/plains-village.png)
+
+A plains village.
 
 ![A desert village of sandstone buildings](docs/screenshots/desert-village.png)
 
@@ -28,10 +32,6 @@ A desert village.
 ![A savanna village of acacia buildings](docs/screenshots/savanna-village.png)
 
 A savanna village.
-
-![A taiga village of spruce buildings](docs/screenshots/taiga-village.png)
-
-A taiga village.
 
 ![A snowy village built from plains materials](docs/screenshots/snowy-village.png)
 

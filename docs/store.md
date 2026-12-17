@@ -4,11 +4,15 @@ Classic Structure Swap builds villages the way they were before 1.14. Villages a
 
 ## Villages
 
-Every village is small, about ten to twenty buildings. It starts at a well with a stone rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest and wheat, carrot and potato farms with a water channel. Which buildings appear and where is different in every village.
+Every village is small and starts at a well with a stone rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest and wheat, carrot and potato farms with a water channel. Which buildings appear and where is different in every village.
 
 Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, workstations and loot chests, and villagers come with a matching profession.
 
-![A plains village around its well](screenshots/plains-village.png)
+![A taiga village around its well](screenshots/taiga-village.png)
+
+A taiga village.
+
+![A plains village of oak buildings](screenshots/plains-village.png)
 
 A plains village.
 
@@ -19,10 +23,6 @@ A desert village.
 ![A savanna village of acacia buildings](screenshots/savanna-village.png)
 
 A savanna village.
-
-![A taiga village of spruce buildings](screenshots/taiga-village.png)
-
-A taiga village.
 
 ![A snowy village built from plains materials](screenshots/snowy-village.png)
 

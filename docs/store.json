@@ -20,8 +20,12 @@
   "server_side": "required",
   "gallery": [
     {
+      "file": "screenshots/taiga-village.png",
+      "caption": "A taiga village around its well"
+    },
+    {
       "file": "screenshots/plains-village.png",
-      "caption": "A plains village around its well"
+      "caption": "A plains village of oak buildings"
     },
     {
       "file": "screenshots/desert-village.png",
@@ -30,10 +34,6 @@
     {
       "file": "screenshots/savanna-village.png",
       "caption": "A savanna village of acacia buildings"
-    },
-    {
-      "file": "screenshots/taiga-village.png",
-      "caption": "A taiga village of spruce buildings"
     },
     {
       "file": "screenshots/snowy-village.png",

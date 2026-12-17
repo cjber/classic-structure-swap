@@ -5,11 +5,10 @@
 ### Added
 
 - Villages grow outward from a well with a roof on fence posts. Streets branch at crossings and carry lamp posts of fence, black wool and torches. Along them stand huts, small houses, a large house, a library, a church with a bell tower, a butcher, a smithy and wheat, carrot and potato farms with a water channel.
-- Savanna and taiga village screenshots.
 
 ### Changed
 
-- Villages are small, about ten to twenty buildings along a few streets, and no longer generate as one fixed crossroads with four buildings.
+- Villages are small, built along a few streets, and no longer generate as one fixed crossroads with four buildings.
 - Streets are dirt path (sandstone in the desert) and snowy villages use the plains materials, as in 1.13.
 - The mod icon is redrawn as pixel art of a village well.
 
