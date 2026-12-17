@@ -10,12 +10,13 @@ Fabric mod for Minecraft 1.21.1 (Java 21) that replaces modern generated structu
 - Unit tests: `./gradlew test`
 - Server gametests: `./gradlew runGametest`
 - Client: `./gradlew runClient`
-- Screenshots: `scripts/capture.sh` (Xvfb, sets `CLASSIC_SCREENSHOT`; rewrites `docs/screenshots/`)
+- Screenshots: `scripts/capture.sh` (Xvfb, sets `CLASSIC_SCREENSHOT`; rewrites `docs/screenshots/`; `CLASSIC_SHOTS=name,name` limits it)
+- Generate data: `python3 tools/gen_structures.py`; icon: `python3 tools/make_art.py`
 
 ## Conventions
 
 - Keep generated files in `src/main/resources/data/` in sync with `tools/gen_structures.py`.
-- Store copy lives in `docs/store.md` and `docs/store.json`; screenshots live in `docs/screenshots/`.
+- Store copy lives in `docs/store.md` and `docs/store.json`; screenshots live in `docs/screenshots/`; `docs/store.json` holds the Modrinth and CurseForge fields and the gallery list.
 - Use Java 21 and the Gradle wrapper only.
 - Release by pushing a signed `vX.Y.Z` tag on `main`; the tag must match `version` in `gradle.properties`.
 

@@ -45,10 +45,6 @@ fabricApi {
 }
 
 processResources {
-	from("media/icon-400.png") {
-		into "assets/classic-structure-swap"
-		rename { "icon.png" }
-	}
 	def version = project.version
 	inputs.property 'version', version
 	filesMatching('fabric.mod.json') { expand version: version }

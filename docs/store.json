@@ -1,6 +1,59 @@
 {
   "name": "Classic Structure Swap",
-  "summary": "Replaces modern Minecraft generated structures with classic layouts.",
-  "categories": ["Adventure", "World Generation"],
-  "game_versions": ["1.21.1"]
+  "summary": "Villages, mineshafts, pyramids and swamp huts built in their older layouts.",
+  "categories": [
+    "adventure",
+    "worldgen"
+  ],
+  "curseforge_categories": [
+    "Adventure",
+    "World Generation"
+  ],
+  "loaders": [
+    "fabric"
+  ],
+  "game_versions": [
+    "1.21.1"
+  ],
+  "license": "MIT",
+  "client_side": "optional",
+  "server_side": "required",
+  "gallery": [
+    {
+      "file": "screenshots/plains-village.png",
+      "caption": "A plains village with a well, gravel streets, houses and a farm"
+    },
+    {
+      "file": "screenshots/desert-village.png",
+      "caption": "A desert village of sandstone buildings"
+    },
+    {
+      "file": "screenshots/savanna-village.png",
+      "caption": "A savanna village of acacia buildings"
+    },
+    {
+      "file": "screenshots/taiga-village.png",
+      "caption": "A taiga village of spruce buildings"
+    },
+    {
+      "file": "screenshots/snowy-village.png",
+      "caption": "A snowy village with snow on the roofs"
+    },
+    {
+      "file": "screenshots/mineshaft.png",
+      "caption": "Inside a mineshaft with oak supports, rails and a cave spider spawner"
+    },
+    {
+      "file": "screenshots/desert-pyramid.png",
+      "caption": "A desert pyramid with four towers and a stepped roof"
+    },
+    {
+      "file": "screenshots/jungle-pyramid.png",
+      "caption": "A jungle pyramid of mossy cobblestone steps"
+    },
+    {
+      "file": "screenshots/swamp-hut.png",
+      "caption": "A swamp hut on stilts"
+    }
+  ]
 }

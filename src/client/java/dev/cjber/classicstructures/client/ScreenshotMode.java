@@ -27,7 +27,7 @@ import net.minecraft.resource.DataConfiguration;
  */
 public final class ScreenshotMode {
     private static final double EYE_HEIGHT = 1.62;
-    private static final int CELL_SPACING = 160;
+    private static final int CELL_SPACING = 320;
     private static final int CELL_Z = 192;
 
     /**
@@ -37,19 +37,42 @@ public final class ScreenshotMode {
     private record Shot(String name, String template, int width, int depth, int height,
             String ground, boolean nightVision, boolean carve, double[] eye, double[] target) {}
 
-    private static final List<Shot> SHOTS = List.of(
-            new Shot("plains-village", "village/plains_hub_1", 41, 41, 12, "minecraft:grass_block",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
-            new Shot("desert-village", "village/desert_hub_2", 41, 41, 12, "minecraft:sand",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
-            new Shot("snowy-village", "village/snowy_hub_3", 41, 41, 12, "minecraft:snow_block",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
+    private static final String STRUCTURE = "structure:";
+
+    private static final double[] VILLAGE_EYE = {60, 58, 135};
+    private static final double[] VILLAGE_TARGET = {60, 0, 62};
+
+    private static final List<Shot> ALL_SHOTS = List.of(
+            village("plains-village", "village_plains", "minecraft:grass_block"),
+            village("desert-village", "village_desert", "minecraft:sand"),
+            village("savanna-village", "village_savanna", "minecraft:grass_block"),
+            village("taiga-village", "village_taiga", "minecraft:podzol"),
+            village("snowy-village", "village_snowy", "minecraft:snow_block"),
             new Shot("desert-pyramid", "desert_pyramid", 21, 21, 22, "minecraft:sand",
                     false, false, new double[] {10, 15, -26}, new double[] {10, 8, 10}),
             new Shot("jungle-pyramid", "jungle_pyramid", 21, 21, 22, "minecraft:grass_block",
                     false, false, new double[] {13, 9, -15}, new double[] {10, 6, 10}),
+            new Shot("swamp-hut", "swamp_hut", 21, 21, 14, "minecraft:grass_block",
+                    false, false, new double[] {10, 9, -14}, new double[] {10, 4, 10}),
             new Shot("mineshaft", "mineshaft/shaft_1", 64, 64, 6, "minecraft:stone",
                     true, true, new double[] {27, 3, 31.5}, new double[] {44, 1.5, 31.5}));
+
+    /** The scenes to capture: all of them, or the comma-separated names in CLASSIC_SHOTS. */
+    private static final List<Shot> SHOTS = selectedShots();
+
+    private static Shot village(String name, String structure, String ground) {
+        return new Shot(name, STRUCTURE + "minecraft:" + structure, 120, 120, 12, ground, false,
+                false, VILLAGE_EYE, VILLAGE_TARGET);
+    }
+
+    private static List<Shot> selectedShots() {
+        String wanted = System.getenv("CLASSIC_SHOTS");
+        if (wanted == null || wanted.isBlank()) {
+            return ALL_SHOTS;
+        }
+        List<String> names = List.of(wanted.split(","));
+        return ALL_SHOTS.stream().filter(shot -> names.contains(shot.name)).toList();
+    }
 
     private static int state;
     private static int ticks;
@@ -181,8 +204,13 @@ public final class ScreenshotMode {
                 fill(server, originX, groundY, CELL_Z, x2, groundY + 7, z2, "minecraft:stone");
             }
             int y = shot.carve ? groundY + 1 : groundY;
-            runCommand(server, "place template classic_structures:" + shot.template + " "
-                    + originX + " " + y + " " + CELL_Z);
+            if (shot.template.startsWith(STRUCTURE)) {
+                runCommand(server, "place structure " + shot.template.substring(STRUCTURE.length())
+                        + " " + (originX + shot.width / 2) + " " + y + " " + (CELL_Z + shot.depth / 2));
+            } else {
+                runCommand(server, "place template classic_structures:" + shot.template + " "
+                        + originX + " " + y + " " + CELL_Z);
+            }
         });
     }
 
