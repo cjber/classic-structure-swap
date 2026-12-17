@@ -20,7 +20,7 @@
         },
         "projection": "terrain_matching"
       },
-      "weight": 2
+      "weight": 3
     },
     {
       "element": {
@@ -31,7 +31,7 @@
         },
         "projection": "terrain_matching"
       },
-      "weight": 2
+      "weight": 1
     }
   ],
   "fallback": "classic_structures:village/taiga/terminators"
