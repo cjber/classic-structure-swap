@@ -8,23 +8,23 @@ Every village is small and starts at a well with a rim and a roof on fence posts
 
 Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, some buildings have workstations or loot chests, and villagers live in the village.
 
-![A taiga village around its well](screenshots/taiga-village.png)
+![A taiga village around its well](https://raw.githubusercontent.com/cjber/classic-structure-swap/main/docs/screenshots/taiga-village.png)
 
 A taiga village.
 
-![A plains village of oak buildings](screenshots/plains-village.png)
+![A plains village of oak buildings](https://raw.githubusercontent.com/cjber/classic-structure-swap/main/docs/screenshots/plains-village.png)
 
 A plains village.
 
-![A desert village of sandstone buildings](screenshots/desert-village.png)
+![A desert village of sandstone buildings](https://raw.githubusercontent.com/cjber/classic-structure-swap/main/docs/screenshots/desert-village.png)
 
 A desert village.
 
-![A savanna village of acacia buildings](screenshots/savanna-village.png)
+![A savanna village of acacia buildings](https://raw.githubusercontent.com/cjber/classic-structure-swap/main/docs/screenshots/savanna-village.png)
 
 A savanna village.
 
-![A snowy village built from plains materials](screenshots/snowy-village.png)
+![A snowy village built from plains materials](https://raw.githubusercontent.com/cjber/classic-structure-swap/main/docs/screenshots/snowy-village.png)
 
 A snowy village.
 

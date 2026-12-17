@@ -16,7 +16,7 @@ Fabric mod for Minecraft 1.21.1 (Java 21) that builds villages like they were be
 ## Conventions
 
 - Keep generated files in `src/main/resources/data/` in sync with `tools/gen_structures.py`.
-- Store copy lives in `docs/store.md` and `docs/store.json`; screenshots live in `docs/screenshots/`; `docs/store.json` holds the Modrinth and CurseForge fields and the gallery list.
+- Store copy lives in `docs/store.md` and `docs/store.json`; screenshots live in `docs/screenshots/`; `docs/store.json` holds the Modrinth and CurseForge fields and the gallery list. `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
 - Use Java 21 and the Gradle wrapper only.
 - Release by pushing a signed `vX.Y.Z` tag on `main`; the tag must match `version` in `gradle.properties`.
 

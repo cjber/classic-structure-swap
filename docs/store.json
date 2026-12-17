@@ -1,6 +1,7 @@
 {
   "name": "Classic Structure Swap",
   "summary": "Villages built the way they were before 1.14: a well, dirt path streets and small farms.",
+  "curseforge_project_id": 1879325,
   "categories": [
     "adventure",
     "worldgen"
@@ -20,24 +21,24 @@
   "server_side": "required",
   "gallery": [
     {
-      "file": "screenshots/taiga-village.png",
-      "caption": "A taiga village around its well"
+      "file": "docs/screenshots/taiga-village.png",
+      "title": "A taiga village around its well"
     },
     {
-      "file": "screenshots/plains-village.png",
-      "caption": "A plains village of oak buildings"
+      "file": "docs/screenshots/plains-village.png",
+      "title": "A plains village of oak buildings"
     },
     {
-      "file": "screenshots/desert-village.png",
-      "caption": "A desert village of sandstone buildings"
+      "file": "docs/screenshots/desert-village.png",
+      "title": "A desert village of sandstone buildings"
     },
     {
-      "file": "screenshots/savanna-village.png",
-      "caption": "A savanna village of acacia buildings"
+      "file": "docs/screenshots/savanna-village.png",
+      "title": "A savanna village of acacia buildings"
     },
     {
-      "file": "screenshots/snowy-village.png",
-      "caption": "A snowy village built from plains materials"
+      "file": "docs/screenshots/snowy-village.png",
+      "title": "A snowy village built from plains materials"
     }
   ]
 }
