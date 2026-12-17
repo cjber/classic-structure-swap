@@ -6,56 +6,65 @@ import java.util.Locale;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.resource.DataConfiguration;
 
 /**
  * Captures the screenshots in docs/screenshots when the CLASSIC_SCREENSHOT environment variable is
- * set. Development aid only; it stays inactive otherwise.
+ * set. It creates a normal world from a fixed seed, locates a real village of each kind and frames
+ * it from a point above the well. Development aid only; it stays inactive otherwise.
  */
 public final class ScreenshotMode {
     private static final double EYE_HEIGHT = 1.62;
-    private static final int CELL_SPACING = 160;
-    private static final int CELL_Z = 192;
+    private static final long SEED = 4242L;
+    private static final int LOCATE_RADIUS_CHUNKS = 300;
 
-    /**
-     * One captured scene. The template is placed at the cell origin on a ground of the given block;
-     * the camera eye and target are offsets from that origin.
-     */
-    private record Shot(String name, String template, int width, int depth, int height,
-            String ground, boolean nightVision, boolean carve, double[] eye, double[] target) {}
+    /** A village to capture: the shot name and the structure to locate. */
+    private record Shot(String name, String structure) {}
 
-    private static final List<Shot> SHOTS = List.of(
-            new Shot("plains-village", "village/plains_hub_1", 41, 41, 12, "minecraft:grass_block",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
-            new Shot("desert-village", "village/desert_hub_2", 41, 41, 12, "minecraft:sand",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
-            new Shot("snowy-village", "village/snowy_hub_3", 41, 41, 12, "minecraft:snow_block",
-                    false, false, new double[] {20, 24, 38}, new double[] {20, 0, 20}),
-            new Shot("desert-pyramid", "desert_pyramid", 21, 21, 22, "minecraft:sand",
-                    false, false, new double[] {10, 15, -26}, new double[] {10, 8, 10}),
-            new Shot("jungle-pyramid", "jungle_pyramid", 21, 21, 22, "minecraft:grass_block",
-                    false, false, new double[] {13, 9, -15}, new double[] {10, 6, 10}),
-            new Shot("mineshaft", "mineshaft/shaft_1", 64, 64, 6, "minecraft:stone",
-                    true, true, new double[] {27, 3, 31.5}, new double[] {44, 1.5, 31.5}));
+    private static final List<Shot> ALL_SHOTS = List.of(
+            new Shot("plains-village", "minecraft:village_plains"),
+            new Shot("desert-village", "minecraft:village_desert"),
+            new Shot("savanna-village", "minecraft:village_savanna"),
+            new Shot("taiga-village", "minecraft:village_taiga"),
+            new Shot("snowy-village", "minecraft:village_snowy"));
+
+    /** The scenes to capture: all of them, or the comma-separated names in CLASSIC_SHOTS. */
+    private static final List<Shot> SHOTS = selectedShots();
+
+    private static List<Shot> selectedShots() {
+        String wanted = System.getenv("CLASSIC_SHOTS");
+        if (wanted == null || wanted.isBlank()) {
+            return ALL_SHOTS;
+        }
+        List<String> names = java.util.Arrays.stream(wanted.split(",")).map(String::trim).toList();
+        return ALL_SHOTS.stream().filter(shot -> names.contains(shot.name)).toList();
+    }
 
     private static int state;
     private static int ticks;
     private static int shotIndex;
     private static int stage;
-    private static int groundY;
+    private static BlockPos centre;
 
     private ScreenshotMode() {}
 
@@ -80,8 +89,8 @@ public final class ScreenshotMode {
                                 new LevelInfo("classic-demo", GameMode.CREATIVE, false,
                                         Difficulty.NORMAL, true, new GameRules(),
                                         DataConfiguration.SAFE_MODE),
-                                new GeneratorOptions(4242L, false, false),
-                                ScreenshotMode::flatDimensions,
+                                new GeneratorOptions(SEED, true, false),
+                                ScreenshotMode::defaultDimensions,
                                 null);
                     } catch (RuntimeException exception) {
                         ClassicStructureSwap.LOGGER.error("Screenshot world could not be created",
@@ -94,6 +103,7 @@ public final class ScreenshotMode {
             }
             case 1 -> {
                 if (client.player != null && client.world != null) {
+                    client.options.getViewDistance().setValue(16);
                     state = 2;
                     ticks = 0;
                 }
@@ -104,8 +114,8 @@ public final class ScreenshotMode {
         }
     }
 
-    private static DimensionOptionsRegistryHolder flatDimensions(DynamicRegistryManager registries) {
-        return registries.get(RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.FLAT).value()
+    private static DimensionOptionsRegistryHolder defaultDimensions(DynamicRegistryManager registries) {
+        return registries.get(RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.DEFAULT).value()
                 .createDimensionsRegistryHolder();
     }
 
@@ -120,21 +130,20 @@ public final class ScreenshotMode {
             return;
         }
         Shot shot = SHOTS.get(shotIndex);
-        int originX = shotIndex * CELL_SPACING;
         if (stage == 0 && ticks >= 10) {
             client.options.hudHidden = true;
-            runLoad(server, shot, originX);
+            runLocate(server, shot);
             stage = 1;
             ticks = 0;
-        } else if (stage == 1 && ticks >= 100) {
-            runSetup(server, shot, originX);
+        } else if (stage == 1 && ticks >= 600) {
+            runSetup(server);
             stage = 2;
             ticks = 0;
-        } else if (stage == 2 && ticks >= 500) {
-            runFrame(server, shot, originX);
+        } else if (stage == 2 && ticks >= 100) {
+            runFrame(server);
             stage = 3;
             ticks = 0;
-        } else if (stage == 3 && ticks >= 500) {
+        } else if (stage == 3 && ticks >= 400) {
             ScreenshotRecorder.saveScreenshot(client.runDirectory, shot.name + ".png",
                     client.getFramebuffer(), message -> {});
             stage = 4;
@@ -146,73 +155,52 @@ public final class ScreenshotMode {
         }
     }
 
-    /** Keeps every chunk of the scene loaded, because the fill command skips unloaded chunks. */
-    private static void runLoad(IntegratedServer server, Shot shot, int originX) {
+    /** Finds the nearest village of the shot's kind, flies there and keeps its chunks loaded. */
+    private static void runLocate(IntegratedServer server, Shot shot) {
         server.execute(() -> {
+            ServerWorld world = server.getOverworld();
+            var registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+            RegistryEntry<Structure> entry = registry.getEntry(RegistryKey.of(
+                    RegistryKeys.STRUCTURE, Identifier.of(shot.structure))).orElseThrow();
+            Pair<BlockPos, RegistryEntry<Structure>> found =
+                    world.getChunkManager().getChunkGenerator().locateStructure(world,
+                            RegistryEntryList.of(entry), BlockPos.ORIGIN, LOCATE_RADIUS_CHUNKS,
+                            false);
+            if (found == null) {
+                throw new IllegalStateException("No " + shot.structure + " within "
+                        + LOCATE_RADIUS_CHUNKS + " chunks of seed " + SEED);
+            }
+            centre = found.getFirst();
+            ClassicStructureSwap.LOGGER.info("{} found at {}", shot.name, centre);
             runCommand(server, "gamemode spectator @a");
-            runCommand(server, "tp @a " + (originX + shot.width / 2) + " 0 " + (CELL_Z + 8));
             runCommand(server, "forceload remove all");
-            runCommand(server, "forceload add " + (originX - 48) + " " + (CELL_Z - 58) + " "
-                    + (originX + shot.width + 48) + " " + (CELL_Z + shot.depth + 48));
+            runCommand(server, "forceload add " + (centre.getX() - 80) + " " + (centre.getZ() - 80)
+                    + " " + (centre.getX() + 80) + " " + (centre.getZ() + 80));
+            runCommand(server, "tp @a " + centre.getX() + " 200 " + centre.getZ());
         });
     }
 
-    private static void runSetup(IntegratedServer server, Shot shot, int originX) {
+    private static void runSetup(IntegratedServer server) {
         server.execute(() -> {
-            ServerWorld world = server.getOverworld();
-            groundY = findGround(world, originX, CELL_Z);
-            int x2 = originX + shot.width - 1;
-            int z2 = CELL_Z + shot.depth - 1;
             for (String command : new String[] {
                     "time set noon",
                     "weather clear",
                     "gamerule doDaylightCycle false",
                     "gamerule doWeatherCycle false",
                     "gamerule doMobSpawning false",
-                    "kill @e[type=!player]"}) {
+                    "effect clear @a"}) {
                 runCommand(server, command);
             }
-            fill(server, originX - 8, groundY + 1, CELL_Z - 8, x2 + 8, groundY + 30, z2 + 8,
-                    "minecraft:air");
-            fill(server, originX - 45, groundY - 2, CELL_Z - 55, x2 + 45, groundY, z2 + 45,
-                    shot.ground);
-            if (shot.carve) {
-                // Mineshaft: bury the tunnels in a block of stone, then place the template into it.
-                fill(server, originX, groundY, CELL_Z, x2, groundY + 7, z2, "minecraft:stone");
-            }
-            int y = shot.carve ? groundY + 1 : groundY;
-            runCommand(server, "place template classic_structures:" + shot.template + " "
-                    + originX + " " + y + " " + CELL_Z);
         });
     }
 
-    /** Fills a box in slabs, because the fill command refuses more than 32768 blocks at once. */
-    private static void fill(MinecraftServer server, int x1, int y1, int z1, int x2, int y2, int z2,
-            String block) {
-        int slab = Math.max(1, 32768 / ((x2 - x1 + 1) * (y2 - y1 + 1)));
-        for (int z = z1; z <= z2; z += slab) {
-            runCommand(server, "fill " + x1 + " " + y1 + " " + z + " " + x2 + " " + y2 + " "
-                    + Math.min(z2, z + slab - 1) + " " + block);
-        }
-    }
-
-    private static int findGround(ServerWorld world, int x, int z) {
-        for (int y = 64; y >= world.getBottomY(); y--) {
-            if (!world.getBlockState(new BlockPos(x, y, z)).isAir()) {
-                return y;
-            }
-        }
-        return 64;
-    }
-
-    private static void runFrame(IntegratedServer server, Shot shot, int originX) {
+    /** Puts the camera above and south of the well, looking down the village. */
+    private static void runFrame(IntegratedServer server) {
         server.execute(() -> {
-            int y = shot.carve ? groundY + 1 : groundY;
-            runCommand(server, shot.nightVision
-                    ? "effect give @a minecraft:night_vision infinite 0 true"
-                    : "effect clear @a");
-            runCommand(server, look(originX + shot.eye[0], y + shot.eye[1], CELL_Z + shot.eye[2],
-                    originX + shot.target[0], y + shot.target[1], CELL_Z + shot.target[2]));
+            ServerWorld world = server.getOverworld();
+            int ground = world.getTopY(Heightmap.Type.WORLD_SURFACE, centre.getX(), centre.getZ());
+            runCommand(server, look(centre.getX() + 0.5, ground + 22, centre.getZ() + 34,
+                    centre.getX() + 0.5, ground, centre.getZ() - 4));
         });
     }
 

@@ -1,68 +1,56 @@
 # Classic Structure Swap
 
-Classic Structure Swap changes Minecraft's generated villages, mineshafts, desert and jungle pyramids and swamp huts into older-style layouts. Structures still appear in the same biomes and places as before; only what gets built there changes.
-
 [![CI](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/classic-structure-swap)](https://github.com/cjber/classic-structure-swap/releases)
 
-![A plains village with oak houses, a farm and a covered well on gravel paths](docs/screenshots/plains-village.png)
+A Fabric mod for Minecraft 1.21.1 that builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
 
-A plains village built from the classic layout.
-
-![A desert village of sandstone houses, a farm and a covered well on sand paths](docs/screenshots/desert-village.png)
-
-A desert village, built from sandstone.
-
-![A snowy village of spruce houses, a farm and a covered well on gravel paths](docs/screenshots/snowy-village.png)
-
-A snowy village, built from spruce wood.
-
-![A stepped sandstone pyramid with four corner towers and terracotta bands](docs/screenshots/desert-pyramid.png)
-
-A desert pyramid with its four towers and stepped roof.
-
-![A mossy cobblestone step pyramid with a stone doorway and a chiseled top](docs/screenshots/jungle-pyramid.png)
-
-A jungle pyramid of mossy cobblestone steps.
-
-![An oak-framed mineshaft tunnel with rails, a cave spider spawner and a torch](docs/screenshots/mineshaft.png)
-
-Inside a mineshaft: oak supports, rails and a cave spider spawner.
+![A taiga village around its well](docs/screenshots/taiga-village.png)
 
 ## Install
 
 1. Install Fabric Loader 0.20.1 or later for Minecraft 1.21.1.
 2. Put Fabric API and Classic Structure Swap in your `mods` folder.
-3. Start a new world or explore new chunks. Existing chunks keep structures already generated in them.
+3. Create a world or explore new chunks. Chunks that already generated keep their old structures.
 
-The mod runs on singleplayer worlds and Fabric servers. Players joining a server do not need the mod installed: the structures are world data, so vanilla clients see them.
+On a server only the server needs the mod. Players joining do not need it installed, because the structures are world data.
 
-## What changes
+## Villages
 
-| Structure | Classic layout |
-| --- | --- |
-| Villages (plains, desert, savanna, taiga and snowy) | Village built from that biome's wood and stone, with a well, paths, houses, beds, farms, workstations, villagers and loot chests |
-| Mineshafts (stone and mesa) | Oak-framed tunnels in five layouts with rails, torches, cobwebs, cave spider spawners and loot chests |
-| Desert pyramid | Stepped sandstone temple with corner towers, terracotta bands and a trapped treasure room |
-| Jungle pyramid | Mossy cobblestone step temple with a chamber, tripwire traps, loot dispensers and a gold altar |
-| Swamp hut | Stilted oak hut with a ladder, cauldron, crafting table and a chest of swamp loot |
+Every village is small and starts at a well with a rim and a roof on fence posts. Dirt path streets run out from it (sandstone in the desert), branch at crossings and carry lamp posts of fence, black wool and torches. Along the streets stand huts, small houses, a large house with a second bed, a library, a church with a bell tower, a butcher, a smithy with a chest, and farms of wheat, carrots and potatoes with a water channel. Which buildings appear and where is different in every village.
 
-Biome tags, spacing and locating rules stay vanilla, so structures still generate where they normally would. See [docs/store.md](docs/store.md) for the store description.
+Desert villages use sandstone, savanna villages acacia and taiga villages spruce. Snowy villages use the plains materials. Houses have beds, some buildings have workstations or loot chests, and villagers live in the village.
+
+![A plains village of oak buildings](docs/screenshots/plains-village.png)
+
+A plains village.
+
+![A desert village of sandstone buildings](docs/screenshots/desert-village.png)
+
+A desert village.
+
+![A savanna village of acacia buildings](docs/screenshots/savanna-village.png)
+
+A savanna village.
+
+![A snowy village built from plains materials](docs/screenshots/snowy-village.png)
+
+A snowy village.
 
 ## Commands
 
-`/classicswap list` prints the structures the mod replaces. It requires permission level 2.
+`/classicswap list` prints the structures the mod replaces. It needs permission level 2.
 
 ## Compatibility
 
-The mod uses world data and works alongside mods and datapacks that add biomes to the vanilla structure tags. A datapack that replaces the same structure files wins over this mod.
+Biome tags, spacing and locate rules stay vanilla, so mods and datapacks that add biomes to the vanilla village tags also get the classic layouts. A datapack that replaces the same structure files wins over this mod.
 
 ## Build and test
 
-Requires Java 21. Run `./gradlew build` to build the jar in `build/libs/`, and `./gradlew runGametest` for the headless server tests. Run `./gradlew runClient` to try the mod in a development client, and `scripts/capture.sh` to regenerate the screenshots in a headless client. Structure templates, template pools, loot tables and structure overrides are generated by `python3 tools/gen_structures.py`; edit that script rather than the generated files.
+Java 21 is required. `./gradlew build` builds the jar in `build/libs/` and `./gradlew runGametest` runs the headless server tests. `./gradlew runClient` starts a development client and `scripts/capture.sh` regenerates the screenshots from a fixed-seed world in a headless client.
 
-## License
+Structure templates, template pools and structure overrides are generated by `python3 tools/gen_structures.py`. Edit that script, not the generated files. `python3 tools/make_art.py` redraws the icon.
 
-Classic Structure Swap is licensed under [MIT](LICENSE).
+## Licence
 
-[Contributing](CONTRIBUTING.md) · [Security](https://github.com/cjber/.github/blob/main/SECURITY.md)
+[MIT](LICENSE). See [Contributing](CONTRIBUTING.md) and [Security](https://github.com/cjber/.github/blob/main/SECURITY.md).

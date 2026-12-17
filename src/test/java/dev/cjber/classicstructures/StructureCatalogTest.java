@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 
 class StructureCatalogTest {
     @Test
-    void everyVanillaStructureHasOneUniqueEntry() {
-        assertEquals(10, StructureCatalog.ENTRIES.size());
+    void everyVillageHasOneUniqueEntry() {
+        assertEquals(5, StructureCatalog.ENTRIES.size());
         Set<String> ids = new HashSet<>();
         for (StructureCatalog.Entry entry : StructureCatalog.ENTRIES) {
             assertTrue(ids.add(entry.structureId()), "Duplicate structure " + entry.structureId());
@@ -20,8 +20,7 @@ class StructureCatalogTest {
             assertTrue(entry.displayKey().startsWith("structure.classic_structures."),
                     entry.displayKey());
         }
-        assertEquals(10, StructureCatalog.SWAPPED_STRUCTURES.size());
+        assertEquals(5, StructureCatalog.SWAPPED_STRUCTURES.size());
         assertTrue(StructureCatalog.SWAPPED_STRUCTURES.contains("minecraft:village_desert"));
-        assertTrue(StructureCatalog.SWAPPED_STRUCTURES.contains("minecraft:swamp_hut"));
     }
 }

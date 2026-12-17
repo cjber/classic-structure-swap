@@ -3,7 +3,7 @@
 	"id": "classic-structure-swap",
 	"version": "${version}",
 	"name": "Classic Structure Swap",
-	"description": "Replaces modern generated structures with classic layouts.",
+	"description": "Builds villages the way they were before 1.14.",
 	"authors": [
 		"cjber"
 	],

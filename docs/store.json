@@ -1,6 +1,43 @@
 {
   "name": "Classic Structure Swap",
-  "summary": "Replaces modern Minecraft generated structures with classic layouts.",
-  "categories": ["Adventure", "World Generation"],
-  "game_versions": ["1.21.1"]
+  "summary": "Villages built the way they were before 1.14: a well, dirt path streets and small farms.",
+  "categories": [
+    "adventure",
+    "worldgen"
+  ],
+  "curseforge_categories": [
+    "Adventure",
+    "World Generation"
+  ],
+  "loaders": [
+    "fabric"
+  ],
+  "game_versions": [
+    "1.21.1"
+  ],
+  "license": "MIT",
+  "client_side": "optional",
+  "server_side": "required",
+  "gallery": [
+    {
+      "file": "screenshots/taiga-village.png",
+      "caption": "A taiga village around its well"
+    },
+    {
+      "file": "screenshots/plains-village.png",
+      "caption": "A plains village of oak buildings"
+    },
+    {
+      "file": "screenshots/desert-village.png",
+      "caption": "A desert village of sandstone buildings"
+    },
+    {
+      "file": "screenshots/savanna-village.png",
+      "caption": "A savanna village of acacia buildings"
+    },
+    {
+      "file": "screenshots/snowy-village.png",
+      "caption": "A snowy village built from plains materials"
+    }
+  ]
 }
