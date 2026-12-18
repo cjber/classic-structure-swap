@@ -8,7 +8,7 @@ all="plains-village desert-village savanna-village taiga-village snowy-village"
 shots="${CLASSIC_SHOTS:+${CLASSIC_SHOTS//,/ }}"
 shots="${shots:-$all}"
 rm -rf run/saves/classic-demo run/screenshots
-CLASSIC_SCREENSHOT=1 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient
+CLASSIC_SCREENSHOT=1 xvfb-run -n "$((400 + RANDOM % 400))" -a -s "-screen 0 1920x1080x24" ./gradlew runClient
 mkdir -p docs/screenshots
 for shot in $shots; do
   mv "run/screenshots/${shot}.png" "docs/screenshots/${shot}.png"
