@@ -1,6 +1,7 @@
 package dev.cjber.classicstructures.capture;
 
 import com.mojang.datafixers.util.Pair;
+import dev.cjber.classicstructures.Compat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -16,7 +17,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
@@ -178,9 +178,10 @@ public final class CaptureClient implements ClientModInitializer {
     server.executeBlocking(() -> {
       ServerLevel world = server.overworld();
       Registry<Structure> registry = world.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      String[] parts = shot.structure().split(":", 2);
       Holder<Structure> entry =
           registry.getHolderOrThrow(
-              ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(shot.structure())));
+              ResourceKey.create(Registries.STRUCTURE, Compat.id(parts[0], parts[1])));
       Pair<BlockPos, Holder<Structure>> found =
           world
               .getChunkSource()
@@ -231,7 +232,7 @@ public final class CaptureClient implements ClientModInitializer {
   }
 
   /** Puts the camera above and south of the well, looking down the village. */
-  private static void runFrame(IntegratedServer server) {
+  private void runFrame(IntegratedServer server) {
     server.executeBlocking(() -> {
       ServerLevel world = server.overworld();
       int ground =
