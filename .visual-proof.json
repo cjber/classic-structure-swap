@@ -1,0 +1,110 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "5e8339c6cba47ea5936350e532f2d33985a069ea2b9ba960c2cc4ff3d7ba11d6",
+  "source_commit": "99bc2c17f8126e15517806b301d3a6761eba4483",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50695085797",
+    "finished_at": "2026-12-20T23:42:32Z"
+  },
+  "review": {
+    "reviewer": "model:deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-20T23:46:09Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "all five village captures show the swapped classic villages and the icon is readable; reviewed against mod-look/1"
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/desert-village.png",
+      "kind": "capture",
+      "sha256": "849b14e3ac143e5563ee34ef7c6976a6e3366dd526699a0c30ea6af190282f02",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Desert sandstone village with paths, houses and farms beside the water."
+    },
+    {
+      "path": "docs/screenshots/plains-village.png",
+      "kind": "capture",
+      "sha256": "466dbc923349363691eeb225e2c877695d02f768b5786ce4481a409f97f75dc3",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Plains village of oak buildings around its well with farms and paths."
+    },
+    {
+      "path": "docs/screenshots/savanna-village.png",
+      "kind": "capture",
+      "sha256": "b3f149cadfdf11fdf5ad0ebff7ddfc9b138bd27f997bcecab75fcd525b4bf904",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Savanna village of acacia buildings on the plateau with farms and villagers."
+    },
+    {
+      "path": "docs/screenshots/snowy-village.png",
+      "kind": "capture",
+      "sha256": "be3a2f6e5fd762e76800b872c3e5893a5979b9669b5352590a51b871ed7076d9",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Snowy village built with plains oak materials on snow-covered ground."
+    },
+    {
+      "path": "docs/screenshots/taiga-village.png",
+      "kind": "capture",
+      "sha256": "c72a9ad8431ab4580861ac1816a2ae85e0c574860cf74f3bb1d8226ce75f8768",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lead: taiga village around its well, spruce houses, paths, farmland and villagers in a pine forest."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "b856e72566dc1136f6ca76e9c8a80a8d38c536acff8ebcc0fa7b9521eb8e60b0",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Pixel-art well with stone rim, roof and blue water on a plain green background; readable at 64 px."
+    }
+  ]
+}
