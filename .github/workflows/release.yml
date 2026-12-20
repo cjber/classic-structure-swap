@@ -45,6 +45,11 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties."
             exit 1
           fi
+          if [ "${GITHUB_REF_TYPE:-}" != tag ]; then
+            echo "::error::Release must run on a tag ref, not $GITHUB_REF_TYPE."
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
           git merge-base --is-ancestor HEAD origin/main
           tag_object=$(git rev-parse "refs/tags/$GITHUB_REF_NAME")
           test "$(git cat-file -t "$tag_object")" = tag
@@ -60,15 +65,36 @@ jobs:
         env:
           JAVA25_HOME: ${{ steps.java25.outputs.path }}
         run: |
-          set -e
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build :fabric:1.20.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build :forge:1.20.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build :neoforge:1.21.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build :fabric:1.21.11:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build :neoforge:1.21.11:runGameTest
-          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build :fabric:26.4.1:runGameTest
-          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build :neoforge:26.4.1:runGameTest
+          set -eo pipefail
+          check_cell() {
+            local log=$1 passed mod_tests
+            passed=$(grep -oE 'All [0-9]+ required tests passed' "$log" | grep -oE '[0-9]+' | tail -n 1 || true)
+            mod_tests=$( (grep -E "Running test environment 'classicstructures_test:default'|Running test batch" "$log" || true) | grep -oE '\([0-9]+ tests\)' | grep -oE '[0-9]+' | awk '{sum += $1} END {print sum + 0}' || true)
+            passed=${passed:-0}
+            mod_tests=${mod_tests:-0}
+            if [ "$mod_tests" -lt 10 ] || [ "$passed" -lt "$mod_tests" ]; then
+              echo "::error::Expected at least 10 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed in $log"
+              exit 1
+            fi
+          }
+          run_cell() {
+            local version=$1 project=$2 java_home=${3:-}
+            local log="$RUNNER_TEMP/gametest-${version}-${project//:/_}.log"
+            if [ -n "$java_home" ]; then
+              JAVA_HOME="$java_home" PATH="$java_home/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
+            else
+              ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
+            fi
+            check_cell "$log"
+          }
+          run_cell 1.20.1 :fabric:1.20.1
+          run_cell 1.20.1 :forge:1.20.1
+          run_cell 1.21.1 :fabric:1.21.1
+          run_cell 1.21.1 :neoforge:1.21.1
+          run_cell 1.21.11 :fabric:1.21.11
+          run_cell 1.21.11 :neoforge:1.21.11
+          run_cell 26.4.1 :fabric:26.4.1 "$JAVA25_HOME"
+          run_cell 26.4.1 :neoforge:26.4.1 "$JAVA25_HOME"
       - name: Collect the release jars
         run: |
           set -e

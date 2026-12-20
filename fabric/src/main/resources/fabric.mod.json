@@ -14,6 +14,9 @@
 	"license": "MIT",
 	"icon": "assets/classicstructures/icon.png",
 	"environment": "*",
+	"provides": [
+		"classic-structure-swap"
+	],
 	"entrypoints": {
 		"main": [
 			"dev.cjber.classicstructures.fabric.ClassicStructureSwapFabric"

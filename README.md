@@ -54,7 +54,7 @@ A snowy village.
 | 26.4.1 | Fabric | Fabric Loader 0.20.1 or newer and Fabric API | 25 |
 | 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta or newer | 25 |
 
-Fabric versions need Fabric API on both client and server; Forge and NeoForge need only their loader.
+On Fabric, Fabric API is needed alongside this mod wherever it is installed; Forge and NeoForge need only their loader.
 
 Biome tags, spacing and locate rules stay vanilla, so mods and datapacks that add biomes to the vanilla village tags also get the classic layouts. A datapack that replaces the same structure files wins over this mod.
 

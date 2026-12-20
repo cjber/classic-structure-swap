@@ -61,15 +61,15 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: gradle
       - name: Build and run the game tests
-        env:
-          # Every cell runs the same ten shared game tests; fewer passes means some were never registered.
-          MIN_GAMETESTS: 10
         run: |
           set -o pipefail
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :${{ matrix.minecraft }}:test ${{ matrix.project }}:build ${{ matrix.project }}:runGameTest 2>&1 | tee gradle.log
-          passed=$(grep -oE 'All [0-9]+ required tests passed' gradle.log | grep -oE '[0-9]+' | tail -n 1)
-          if [ "${passed:-0}" -lt "$MIN_GAMETESTS" ]; then
-            echo "::error::${passed:-No} required game tests passed, expected at least $MIN_GAMETESTS"
+          passed=$(grep -oE 'All [0-9]+ required tests passed' gradle.log | grep -oE '[0-9]+' | tail -n 1 || true)
+          mod_tests=$( (grep -E "Running test environment 'classicstructures_test:default'|Running test batch" gradle.log || true) | grep -oE '\([0-9]+ tests\)' | grep -oE '[0-9]+' | awk '{sum += $1} END {print sum + 0}' || true)
+          passed=${passed:-0}
+          mod_tests=${mod_tests:-0}
+          if [ "$mod_tests" -lt 10 ] || [ "$passed" -lt "$mod_tests" ]; then
+            echo "::error::Expected at least 10 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed"
             exit 1
           fi
       - name: Collect the tested mod

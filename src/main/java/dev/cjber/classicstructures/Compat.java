@@ -2,9 +2,8 @@ package dev.cjber.classicstructures;
 
 import java.util.function.Predicate;
 //? if >=26.4.1 {
-/*import com.mojang.serialization.MapCodec;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.PermissionProviderCheck;
+/*import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
 *///?}
 //? if >=1.21.11 {
 /*import net.minecraft.server.permissions.Permission;
@@ -49,21 +48,13 @@ public final class Compat {
 
 //? if >=26.4.1 {
 /*    public static Predicate<CommandSourceStack> commandRequirement(int level) {
-        return new PermissionProviderCheck<CommandSourceStack>(new LevelPermissionCheck(level));
-    }
-
-    private record LevelPermissionCheck(int level) implements PermissionCheck {
-        @Override
-        public boolean check(net.minecraft.server.permissions.PermissionSet permissions) {
-            Permission permission = permissionFor(level);
-            return permission == null || permissions.hasPermission(permission);
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public MapCodec<? extends PermissionCheck> codec() {
-            return (MapCodec<? extends PermissionCheck>) (MapCodec<?>) PermissionCheck.AlwaysPass.MAP_CODEC;
-        }
+        return Commands.hasPermission(switch (level) {
+            case 0 -> CommandPermissionLevels.LEVEL_ALL;
+            case 1 -> CommandPermissionLevels.LEVEL_MODERATORS;
+            case 2 -> CommandPermissionLevels.LEVEL_GAMEMASTERS;
+            case 3 -> CommandPermissionLevels.LEVEL_ADMINS;
+            default -> CommandPermissionLevels.LEVEL_OWNERS;
+        });
     }
 *///?} else {
     public static Predicate<CommandSourceStack> commandRequirement(int level) {
