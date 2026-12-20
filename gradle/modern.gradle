@@ -1,0 +1,94 @@
+// Token and package renames introduced for Minecraft 1.21.11 and kept in 26.x.
+def modern = stonecutter.current.version == '1.21.11' || stonecutter.current.version == '26.4.1'
+stonecutter.replacements.regex(modern) {
+        replace('\\bResourceLocation\\b', 'Identifier', '\\bIdentifier\\b', 'ResourceLocation')
+        replace('net\\.minecraft\\.client\\.renderer\\.RenderType',
+                'net.minecraft.client.renderer.rendertype.RenderType',
+                'net.minecraft.client.renderer.rendertype.RenderType',
+                'net.minecraft.client.renderer.RenderType')
+        replace('net\\.minecraft\\.world\\.entity\\.animal\\.IronGolem\\b',
+                'net.minecraft.world.entity.animal.golem.IronGolem',
+                'net.minecraft.world.entity.animal.golem.IronGolem',
+                'net.minecraft.world.entity.animal.IronGolem')
+        replace('net\\.minecraft\\.world\\.entity\\.monster\\.ZombieVillager\\b',
+                'net.minecraft.world.entity.monster.zombie.ZombieVillager',
+                'net.minecraft.world.entity.monster.zombie.ZombieVillager',
+                'net.minecraft.world.entity.monster.ZombieVillager')
+        replace('net\\.minecraft\\.world\\.entity\\.monster\\.Zombie\\b',
+                'net.minecraft.world.entity.monster.zombie.Zombie',
+                'net.minecraft.world.entity.monster.zombie.Zombie',
+                'net.minecraft.world.entity.monster.Zombie')
+        replace('net\\.minecraft\\.world\\.entity\\.npc\\.VillagerProfession\\b',
+                'net.minecraft.world.entity.npc.villager.VillagerProfession',
+                'net.minecraft.world.entity.npc.villager.VillagerProfession',
+                'net.minecraft.world.entity.npc.VillagerProfession')
+        replace('net\\.minecraft\\.world\\.entity\\.npc\\.VillagerTrades\\b',
+                'net.minecraft.world.entity.npc.villager.VillagerTrades',
+                'net.minecraft.world.entity.npc.villager.VillagerTrades',
+                'net.minecraft.world.entity.npc.VillagerTrades')
+        replace('net\\.minecraft\\.world\\.entity\\.npc\\.Villager\\b',
+                'net.minecraft.world.entity.npc.villager.Villager',
+                'net.minecraft.world.entity.npc.villager.Villager',
+                'net.minecraft.world.entity.npc.Villager')
+        replace('net\\.minecraft\\.world\\.level\\.GameRules\\b',
+                'net.minecraft.world.level.gamerules.GameRules',
+                'net.minecraft.world.level.gamerules.GameRules',
+                'net.minecraft.world.level.GameRules')
+        replace('net\\.minecraft\\.world\\.entity\\.MobSpawnType\\b',
+                'net.minecraft.world.entity.EntitySpawnReason',
+                'net.minecraft.world.entity.EntitySpawnReason',
+                'net.minecraft.world.entity.MobSpawnType')
+        replace('\\bMobSpawnType\\b', 'EntitySpawnReason', '\\bEntitySpawnReason\\b', 'MobSpawnType')
+        replace('\\.location\\(\\)', '.identifier()', '\\.identifier\\(\\)', '.location()')
+        replace('\\bregistryOrThrow\\b', 'lookupOrThrow', '\\blookupOrThrow\\b', 'registryOrThrow')
+        replace('\\bgetMinBuildHeight\\b', 'getMinY', '\\bgetMinY\\b', 'getMinBuildHeight')
+        replace('\\bgetMaxBuildHeight\\b', 'getMaxY', '\\bgetMaxY\\b', 'getMaxBuildHeight')
+        replace('MobEffects\\.DAMAGE_BOOST', 'MobEffects.STRENGTH', 'MobEffects\\.STRENGTH', 'MobEffects.DAMAGE_BOOST')
+        replace('MobEffects\\.MOVEMENT_SPEED', 'MobEffects.SPEED', 'MobEffects\\.SPEED', 'MobEffects.MOVEMENT_SPEED')
+        replace('\\bisControlledByLocalInstance\\b', 'isLocalInstanceAuthoritative', '\\bisLocalInstanceAuthoritative\\b', 'isControlledByLocalInstance')
+        replace('\\bhasRestriction\\b', 'hasHome', '\\bhasHome\\b', 'hasRestriction')
+        replace('\\brestrictTo\\b', 'setHomeTo', '\\bsetHomeTo\\b', 'restrictTo')
+        replace('\\bisWithinRestriction\\b', 'isWithinHome', '\\bisWithinHome\\b', 'isWithinRestriction')
+        replace('\\bgetRestrictRadius\\b', 'getHomeRadius', '\\bgetHomeRadius\\b', 'getRestrictRadius')
+}
+if (stonecutter.current.version == '26.4.1') {
+    stonecutter.replacements.regex(true) {
+        replace('\\bMth\\.clamp\\b', 'Math.clamp', '\\bMath\\.clamp\\b', 'Mth.clamp')
+        replace('\\.getDayTime\\(\\)', '.getOverworldClockTime()', '\\.getOverworldClockTime\\(\\)', '.getDayTime()')
+        replace('\\blevel\\.random\\b', 'level.getRandom()', '\\blevel\\.getRandom\\(\\)', 'level.random')
+        replace('\\.hurtMarked\\b', '.syncVelocity', '\\.syncVelocity\\b', '.hurtMarked')
+        replace('\\bFarmBlock\\b', 'FarmlandBlock', '\\bFarmlandBlock\\b', 'FarmBlock')
+        replace('\\bSoundType\\.WOOD\\b', 'net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD', '\\bnet\\.minecraft\\.world\\.level\\.block\\.sounds\\.BlockSoundSets\\.WOOD\\b', 'SoundType.WOOD')
+        replace('\\bEntityType\\.COW\\b', 'net.minecraft.world.entity.EntityTypes.COW', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.COW\\b', 'EntityType.COW')
+        replace('\\bEntityType\\.DROWNED\\b', 'net.minecraft.world.entity.EntityTypes.DROWNED', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.DROWNED\\b', 'EntityType.DROWNED')
+        replace('\\bEntityType\\.HUSK\\b', 'net.minecraft.world.entity.EntityTypes.HUSK', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.HUSK\\b', 'EntityType.HUSK')
+        replace('\\bEntityType\\.IRON_GOLEM\\b', 'net.minecraft.world.entity.EntityTypes.IRON_GOLEM', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.IRON_GOLEM\\b', 'EntityType.IRON_GOLEM')
+        replace('\\bEntityType\\.ITEM\\b', 'net.minecraft.world.entity.EntityTypes.ITEM', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ITEM\\b', 'EntityType.ITEM')
+        replace('\\bEntityType\\.SKELETON\\b', 'net.minecraft.world.entity.EntityTypes.SKELETON', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.SKELETON\\b', 'EntityType.SKELETON')
+        replace('\\bEntityType\\.VILLAGER\\b', 'net.minecraft.world.entity.EntityTypes.VILLAGER', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.VILLAGER\\b', 'EntityType.VILLAGER')
+        replace('\\bEntityType\\.ZOMBIE\\b', 'net.minecraft.world.entity.EntityTypes.ZOMBIE', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ZOMBIE\\b', 'EntityType.ZOMBIE')
+        replace('\\bEntityType\\.ZOMBIE_VILLAGER\\b', 'net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ZOMBIE_VILLAGER\\b', 'EntityType.ZOMBIE_VILLAGER')
+    }
+}
+
+// Each Minecraft version reads its own pack format from the mod's root metadata. Rewrite it after
+// resources are processed so every loader and the shared gametest data pack match their cell.
+def packMetadata = [
+    '1.20.1': '{"pack":{"description":"Classic Structure Swap resources","pack_format":15}}\n',
+    '1.21.1': '{"pack":{"description":"Classic Structure Swap resources","pack_format":48,"supported_formats":[0,2147483647]}}\n',
+    '1.21.11': '{"pack":{"description":"Classic Structure Swap resources","min_format":[94,1],"max_format":[94,1]}}\n',
+    '26.4.1': '{"pack":{"description":"Classic Structure Swap resources","min_format":129,"max_format":[129,0]}}\n'
+]
+def packText = packMetadata[stonecutter.current.version]
+if (packText != null) {
+    ['processResources', 'processGametestResources'].each { taskName ->
+        def resourceTask = tasks.findByName(taskName)
+        if (resourceTask != null) {
+            resourceTask.doLast {
+                def metadata = new File(destinationDir, 'pack.mcmeta')
+                metadata.parentFile.mkdirs()
+                metadata.text = packText
+            }
+        }
+    }
+}

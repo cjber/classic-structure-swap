@@ -1,0 +1,33 @@
+// Rewrites the shared 1.21 data tree into the 1.20.1 layout and formats. Applied by the 1.20.1 build only.
+def plural = ['structure': 'structures']
+
+def legacyPath = { String path ->
+    // data/<namespace>/<registry>/...
+    def parts = path.split('/') as List
+    if (parts.size() > 3 && parts[0] == 'data' && plural.containsKey(parts[2])) {
+        parts[2] = plural[parts[2]]
+    }
+    return parts.join('/')
+}
+
+// Converts one source set's data folder and adds the result to its resources task.
+def convertData = { String sourceSetName, String processTaskName ->
+    def converted = tasks.register("legacyData${sourceSetName.capitalize()}", Sync) {
+        from(rootProject.file("src/${sourceSetName}/resources")) { include 'data/**' }
+        into layout.buildDirectory.dir("legacy-resources/${sourceSetName}")
+        eachFile { details -> details.path = legacyPath(details.path) }
+    }
+    tasks.named(processTaskName) {
+        // The shared tree's singular folders are replaced by the converted copies.
+        exclude 'data/*/structure/**'
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        from(converted)
+    }
+}
+
+convertData('main', 'processResources')
+afterEvaluate {
+    if (tasks.findByName('processGametestResources') != null) {
+        convertData('gametest', 'processGametestResources')
+    }
+}

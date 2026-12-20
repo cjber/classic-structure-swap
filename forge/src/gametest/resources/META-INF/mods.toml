@@ -1,0 +1,17 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "classicstructures_test"
+version = "1.0.0"
+displayName = "Classic Structure Swap Game Tests"
+authors = "cjber"
+description = "Game tests for Classic Structure Swap."
+
+[[dependencies.classicstructures_test]]
+modId = "classicstructures"
+mandatory = true
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"
