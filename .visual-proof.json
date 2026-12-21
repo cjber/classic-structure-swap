@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "d08554b89543eb6e5dcf9b1ff68ec6d95ab49971e6aaca2d8b373f2a9fc504d2",
-  "source_commit": "71359f16d13ca2757acca3267f5cbb7e3f76bb71",
+  "input_digest": "a3efcd0997aa91a2c30e3de14ad8cb0b6cd2e53d1f5ccd33543a9ab3c64f1021",
+  "source_commit": "f318e8431bbc24573788237d83d46068bfce2ccb",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50905467556",
-    "finished_at": "2026-12-21T21:48:00Z"
+    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50920574427",
+    "finished_at": "2026-12-21T23:17:52Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T21:50:18Z",
+    "reviewer": "model:deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-21T23:19:28Z",
     "coverage": {
       "verdict": "pass",
       "note": "Five different settlements show all five biome palettes, with roads, wells and farms visible."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/desert-village.png",
       "kind": "capture",
-      "sha256": "e1ba0f9a09b0b2f163763df6720401aab1dbba3373f899b0b4d32baf7c9e9a40",
+      "sha256": "0fce0384045832badeb84b7772a245c00e567772efccfe6e722ebf5dbaf0f333",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/plains-village.png",
       "kind": "capture",
-      "sha256": "8ef75a591e5299a985ea93d23bf5ea320c6244e82a5b9d3421e20ef977891bbb",
+      "sha256": "b1340457e6c665e32e784347942ada3aa497f69fba0461c1b71b99f11856173d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/savanna-village.png",
       "kind": "capture",
-      "sha256": "8f879a26a1c638bcc37d7ddc6289ae58b63fbb0e53c6c784ac29e4a8c10a6ac5",
+      "sha256": "2cf4509543deb2e1785d9620fa76275b6b40dcf3fa81628a95d3c664ebf6562d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/snowy-village.png",
       "kind": "capture",
-      "sha256": "f84297dd514ed833df4de570b019af759320d45a0b035f6395e7694aba17efda",
+      "sha256": "30308889f36e58e62b9bbc759a15a7733503dc52903c9bb9f58edbb19d91cef7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +84,7 @@
     {
       "path": "docs/screenshots/taiga-village.png",
       "kind": "capture",
-      "sha256": "af829ce9a5fc25d3cd6064770247f5cf9f3fa356bab427a282f848b7a69505ef",
+      "sha256": "e0386b4d953b99e28625aa277b533e5c57b866dbdc884c19dd9db8e94da0acbf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
