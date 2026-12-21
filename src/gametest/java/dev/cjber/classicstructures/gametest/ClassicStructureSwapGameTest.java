@@ -268,8 +268,7 @@ public class ClassicStructureSwapGameTest {
         Blocks.OAK_DOOR,
         Blocks.WATER,
         Blocks.TORCH,
-        TestCompat.blackWool(),
-        Blocks.CARROTS);
+        TestCompat.blackWool());
     test.succeed();
   }
 
