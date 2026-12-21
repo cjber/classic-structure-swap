@@ -6,6 +6,10 @@
 
 - Fabric and Forge for Minecraft 1.20.1, and Fabric and NeoForge for Minecraft 1.21.1, 1.21.11 and 26.4.1, every jar built from the same source.
 
+### Fixed
+
+- House interiors now clear solid terrain, so villagers no longer suffocate when houses generate in existing chunks.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

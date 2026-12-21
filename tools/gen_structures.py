@@ -55,13 +55,6 @@ class Builder:
     def clear(self, x1, y1, z1, x2, y2, z2):
         self.fill(x1, y1, z1, x2, y2, z2, AIR)
 
-    def hollow_box(self, x1, y1, z1, x2, y2, z2, wall):
-        for x in range(x1, x2 + 1):
-            for y in range(y1, y2 + 1):
-                for z in range(z1, z2 + 1):
-                    edge = x in (x1, x2) or y in (y1, y2) or z in (z1, z2)
-                    self.set(x, y, z, wall if edge else AIR)
-
     def entity(self, x, y, z, nbt_data):
         self.check(x, y, z)
         self.entities.append({
@@ -655,12 +648,13 @@ def write_everything():
 
     write_villages()
 
-    def pool_file(path, locs, projection="rigid", fallback="minecraft:empty"):
+    def pool_file(path, locs, projection="rigid", fallback="minecraft:empty",
+                  element_type="minecraft:legacy_single_pool_element"):
         write_json(os.path.join(RES, "data", "classic_structures", "worldgen",
                                 "template_pool", path + ".json"), {
             "elements": [{
                 "element": {
-                    "element_type": "minecraft:legacy_single_pool_element",
+                    "element_type": element_type,
                     "location": loc,
                     "processors": {"processors": []},
                     "projection": projection,
@@ -678,7 +672,9 @@ def write_everything():
         pool_file(f"village/{biome}/streets", [piece(n, w) for n, w in STREET_POOL],
                   "terrain_matching", village_pool(biome, "terminators"))
         pool_file(f"village/{biome}/terminators", [piece("street_end", 1)], "terrain_matching")
-        pool_file(f"village/{biome}/houses", [piece(n, w) for n, w in HOUSE_POOL])
+        # Legacy elements skip air, leaving villagers inside terrain in existing chunks.
+        pool_file(f"village/{biome}/houses", [piece(n, w) for n, w in HOUSE_POOL],
+                  element_type="minecraft:single_pool_element")
 
     structure_dir = os.path.join(RES, "data", "minecraft", "worldgen", "structure")
 
