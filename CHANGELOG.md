@@ -6,6 +6,10 @@
 
 - Fabric and Forge for Minecraft 1.20.1, and Fabric and NeoForge for Minecraft 1.21.1, 1.21.11 and 26.4.1, every jar built from the same source.
 
+### Fixed
+
+- Village houses clear space inside rooms and at doors, and farms clear space above crops, so villagers can breathe on existing terrain.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "968b9f7c89c260351d89a6a2b65fe824cfcebe7855fc5e7fdb23f58afbdc5bfd",
-  "source_commit": "cf5e0a3ab4047b92fb720ad21da7e914e15addd9",
+  "input_digest": "d08554b89543eb6e5dcf9b1ff68ec6d95ab49971e6aaca2d8b373f2a9fc504d2",
+  "source_commit": "71359f16d13ca2757acca3267f5cbb7e3f76bb71",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50800161556",
-    "finished_at": "2026-12-21T12:33:04Z"
+    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50905467556",
+    "finished_at": "2026-12-21T21:48:00Z"
   },
   "review": {
-    "reviewer": "model:gemini-4-neon",
-    "reviewed_at": "2026-12-21T12:36:15Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T21:50:18Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All 5 biome village captures plus the redrawn isometric voxel classic village well icon cover every classic village style in README."
+      "note": "Five different settlements show all five biome palettes, with roads, wells and farms visible."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/desert-village.png",
       "kind": "capture",
-      "sha256": "dd4985adecbf11c58b70f0d2a1eac5ec481417bfa70beaca987eab525be42d03",
+      "sha256": "e1ba0f9a09b0b2f163763df6720401aab1dbba3373f899b0b4d32baf7c9e9a40",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +29,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Classic sandstone desert village beside water with sandstone well, terraced houses and black-wool lamp posts."
+      "note": "Sandstone houses and dark lamp posts stand out beside the water."
     },
     {
       "path": "docs/screenshots/plains-village.png",
       "kind": "capture",
-      "sha256": "476888ccc49aa30b1bf769ae6aaacd57656bb90ab265fe847187fbe56f873ee6",
+      "sha256": "8ef75a591e5299a985ea93d23bf5ea320c6244e82a5b9d3421e20ef977891bbb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +45,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Classic plains village with cobblestone well, church towers, black-wool lamp posts and farms in natural rolling plains."
+      "note": "The path leads between timber roofs towards the well."
     },
     {
       "path": "docs/screenshots/savanna-village.png",
       "kind": "capture",
-      "sha256": "122a17b2e595cf3e2b29fd0ebe282fbd9c8785315f5b971e9bb177a76304d9b8",
+      "sha256": "8f879a26a1c638bcc37d7ddc6289ae58b63fbb0e53c6c784ac29e4a8c10a6ac5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +61,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Classic acacia savanna village with central well, cobble foundations, farms and lamp posts."
+      "note": "Orange roofs stand out against the acacias and grass."
     },
     {
       "path": "docs/screenshots/snowy-village.png",
       "kind": "capture",
-      "sha256": "847d65958401b6ce5e2c822fed5f8c25c7026bfb339d63c2eecc924e870e512a",
+      "sha256": "f84297dd514ed833df4de570b019af759320d45a0b035f6395e7694aba17efda",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +77,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Classic snowy spruce village beside ice spikes with cobble well, farms and lamp posts."
+      "note": "Cleared paths and green crops contrast with the snowy roofs."
     },
     {
       "path": "docs/screenshots/taiga-village.png",
       "kind": "capture",
-      "sha256": "891b18b1e6a3946b75037f2796f4ffada56ba7c859bc6364c86308674fd3611b",
+      "sha256": "af829ce9a5fc25d3cd6064770247f5cf9f3fa356bab427a282f848b7a69505ef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,10 +93,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Classic taiga spruce village nestled in forest hills with central well and lamp posts."
+      "note": "The lanterns, spruce roofs and well remain visible among tall trees."
     },
     {
       "path": "media/icon-400.png",
@@ -109,7 +104,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Isometric 3D voxel classic Minecraft village well (cobblestone roof, oak posts, mossy walls, water basin) on a plain meadow-green background; crisp silhouette and margins at 400 px and 64 px."
+      "note": "The stone well and blue water read clearly against green."
     }
   ]
 }
