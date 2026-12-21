@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "classicstructures",
+	"version": "${version}",
+	"name": "Classic Structure Swap",
+	"description": "Builds villages the way they were before 1.14.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"homepage": "https://github.com/cjber/classic-structure-swap",
+		"sources": "https://github.com/cjber/classic-structure-swap"
+	},
+	"license": "MIT",
+	"icon": "assets/classicstructures/icon.png",
+	"environment": "*",
+	"provides": [
+		"classic-structure-swap"
+	],
+	"entrypoints": {
+		"main": [
+			"dev.cjber.classicstructures.fabric.ClassicStructureSwapFabric"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"fabric-api": "*",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}"
+	}
+}

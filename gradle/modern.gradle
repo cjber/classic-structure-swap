@@ -1,0 +1,37 @@
+// Token and package renames introduced for Minecraft 1.21.11 and kept in 26.x.
+def modern = stonecutter.current.version == '1.21.11' || stonecutter.current.version == '26.4.1'
+stonecutter.replacements.regex(modern) {
+    replace('\\bResourceLocation\\b', 'Identifier', '\\bIdentifier\\b', 'ResourceLocation')
+    replace('net\\.minecraft\\.world\\.entity\\.npc\\.Villager\\b',
+            'net.minecraft.world.entity.npc.villager.Villager',
+            'net.minecraft.world.entity.npc.villager.Villager',
+            'net.minecraft.world.entity.npc.Villager')
+    replace('net\\.minecraft\\.world\\.level\\.GameRules\\b',
+            'net.minecraft.world.level.gamerules.GameRules',
+            'net.minecraft.world.level.gamerules.GameRules',
+            'net.minecraft.world.level.GameRules')
+    replace('\\.location\\(\\)', '.identifier()', '\\.identifier\\(\\)', '.location()')
+    replace('\\bregistryOrThrow\\b', 'lookupOrThrow', '\\blookupOrThrow\\b', 'registryOrThrow')
+}
+
+// Each Minecraft version reads its own pack format from the mod's root metadata. Rewrite it after
+// resources are processed so every loader and the shared gametest data pack match their cell.
+def packMetadata = [
+    '1.20.1': '{"pack":{"description":"Classic Structure Swap resources","pack_format":15}}\n',
+    '1.21.1': '{"pack":{"description":"Classic Structure Swap resources","pack_format":48,"supported_formats":[0,2147483647]}}\n',
+    '1.21.11': '{"pack":{"description":"Classic Structure Swap resources","min_format":[75,0],"max_format":[94,1]}}\n',
+    '26.4.1': '{"pack":{"description":"Classic Structure Swap resources","min_format":104,"max_format":[129,0]}}\n'
+]
+def packText = packMetadata[stonecutter.current.version]
+if (packText != null) {
+    ['processResources', 'processGametestResources'].each { taskName ->
+        def resourceTask = tasks.findByName(taskName)
+        if (resourceTask != null) {
+            resourceTask.doLast {
+                def metadata = new File(destinationDir, 'pack.mcmeta')
+                metadata.parentFile.mkdirs()
+                metadata.text = packText
+            }
+        }
+    }
+}

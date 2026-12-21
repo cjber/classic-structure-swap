@@ -1,7 +1,7 @@
 name: Release
 on:
   push:
-    tags: ['v*']
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
       rollback:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 180
     permissions:
       contents: write
     env:
@@ -23,26 +23,125 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Check release version and extract notes
-        id: version
-        run: |
-          version=$(sed -n 's/^version=//p' gradle.properties)
-          test "v$version" = "$GITHUB_REF_NAME"
-          grep -q "\"version\": \"\${version}\"" src/main/resources/fabric.mod.json
-          git merge-base --is-ancestor HEAD origin/main
-          awk -v h="## [$version]" 'index($0,h)==1 {found=1;next} /^## / && found {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          test -s "$RUNNER_TEMP/notes.md"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
-      - run: ./gradlew --no-daemon build runGametest
-      - name: Check the CurseForge 2 h release gap
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        id: java25
+        with:
+          distribution: temurin
+          java-version: '25'
+          set-default: false
+      - name: Check the signed tag and extract its notes
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if [ -z "$version" ] || [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties."
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE:-}" != tag ]; then
+            echo "::error::Release must run on a tag ref, not $GITHUB_REF_TYPE."
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
+          git merge-base --is-ancestor HEAD origin/main
+          tag_object=$(git rev-parse "refs/tags/$GITHUB_REF_NAME")
+          test "$(git cat-file -t "$tag_object")" = tag
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" --jq '.verification.verified')
+          test "$verified" = true
+          awk -v version="$version" '
+            /^## / { if (found) exit; found = ($2 == "[" version "]"); next }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build and test every cell
+        env:
+          JAVA25_HOME: ${{ steps.java25.outputs.path }}
+        run: |
+          set -eo pipefail
+          check_cell() {
+            local log=$1 passed mod_tests
+            passed=$(grep -oE 'All [0-9]+ required tests passed' "$log" | grep -oE '[0-9]+' | tail -n 1 || true)
+            mod_tests=$( (grep -E "Running test environment 'classicstructures_test:default'|Running test batch" "$log" || true) | grep -oE '\([0-9]+ tests\)' | grep -oE '[0-9]+' | awk '{sum += $1} END {print sum + 0}' || true)
+            passed=${passed:-0}
+            mod_tests=${mod_tests:-0}
+            if [ "$mod_tests" -lt 10 ] || [ "$passed" -lt "$mod_tests" ]; then
+              echo "::error::Expected at least 10 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed in $log"
+              exit 1
+            fi
+          }
+          run_cell() {
+            local version=$1 project=$2 java_home=${3:-}
+            local log="$RUNNER_TEMP/gametest-${version}-${project//:/_}.log"
+            if [ -n "$java_home" ]; then
+              JAVA_HOME="$java_home" PATH="$java_home/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
+            else
+              ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
+            fi
+            check_cell "$log"
+          }
+          run_cell 1.20.1 :fabric:1.20.1
+          run_cell 1.20.1 :forge:1.20.1
+          run_cell 1.21.1 :fabric:1.21.1
+          run_cell 1.21.1 :neoforge:1.21.1
+          run_cell 1.21.11 :fabric:1.21.11
+          run_cell 1.21.11 :neoforge:1.21.11
+          run_cell 26.4.1 :fabric:26.4.1 "$JAVA25_HOME"
+          run_cell 26.4.1 :neoforge:26.4.1 "$JAVA25_HOME"
+      - name: Collect the release jars
+        run: |
+          set -e
+          mkdir -p dist
+          for jar in */versions/*/build/libs/classic-structure-swap-*.jar; do
+            case "$jar" in
+              *-dev.jar|*-dev-shadow.jar|*-sources.jar) continue ;;
+            esac
+            cp "$jar" dist/
+          done
+          test "$(find dist -name '*.jar' | wc -l)" -eq 8
+      - name: Verify the packaged versions
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -e
+          cells=(
+            "fabric 1.20.1"
+            "forge 1.20.1"
+            "fabric 1.21.1"
+            "neoforge 1.21.1"
+            "fabric 1.21.11"
+            "neoforge 1.21.11"
+            "fabric 26.4.1"
+            "neoforge 26.4.1"
+          )
+          for cell in "${cells[@]}"; do
+            read -r LOADER MINECRAFT <<< "$cell"
+            jar="dist/classic-structure-swap-${LOADER}-${VERSION}+${MINECRAFT}.jar"
+            test -f "$jar"
+            if [ "$LOADER" = fabric ]; then
+              version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+              test "$version" = "$VERSION+$MINECRAFT"
+            elif [ "$LOADER" = forge ]; then
+              metadata=$(unzip -p "$jar" META-INF/mods.toml)
+              grep -Fq "version = \"${VERSION}+${MINECRAFT}\"" <<< "$metadata"
+            else
+              metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
+              grep -Fq "version = \"${VERSION}+${MINECRAFT}\"" <<< "$metadata"
+            fi
+          done
+      - name: Read the CurseForge files and check the 2 h release gap
         if: ${{ !inputs.rollback }}
         env:
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           PROJECT_ID: '1879325'
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
           import json, os, sys, urllib.error, urllib.request
@@ -52,67 +151,161 @@ jobs:
               print(f"::error::{message}")
               sys.exit(1)
 
-          key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
-          if not key:
-              fail("CURSEFORGE_CORE_API_KEY is not set, so the 2 h release gap cannot be checked. Add the repository secret, or run this workflow on the tag with rollback=true for a reported-regression fix.")
-          project = os.environ["PROJECT_ID"]
-          newest, index = None, 0
-          while True:
+          def get(path):
               request = urllib.request.Request(
-                  f"https://api.curseforge.com/v1/mods/{project}/files?index={index}&pageSize=50",
+                  f"https://api.curseforge.com/v1/{path}",
                   headers={"x-api-key": key, "Accept": "application/json"},
               )
               try:
                   with urllib.request.urlopen(request, timeout=30) as response:
-                      page = json.load(response)
+                      return json.load(response)
               except (urllib.error.URLError, ValueError) as error:
-                  fail(f"Could not read the files of CurseForge project {project} from the Core API: {error}")
+                  fail(f"Could not read {path} from the CurseForge Core API: {error}")
+
+          key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
+          if not key:
+              fail("CURSEFORGE_CORE_API_KEY is not set, so this run cannot check the 2 h release gap. Add the repository secret, or run this workflow on the tag with rollback=true for a reported-regression fix.")
+          project, version = os.environ["PROJECT_ID"], os.environ["VERSION"]
+          newest, seen, index = None, 0, 0
+          while True:
+              page = get(f"mods/{project}/files?index={index}&pageSize=50")
               files = page["data"]
               for item in files:
+                  seen += 1
+                  if f"-{version}+" in item["fileName"]:
+                      continue
                   uploaded = datetime.fromisoformat(item["fileDate"].replace("Z", "+00:00"))
                   newest = uploaded if newest is None else max(newest, uploaded)
               index += len(files)
               if not files or index >= page["pagination"]["totalCount"]:
                   break
-          if newest is None:
-              request = urllib.request.Request(
-                  f"https://api.curseforge.com/v1/mods/{project}",
-                  headers={"x-api-key": key, "Accept": "application/json"},
-              )
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      status = json.load(response)["data"]["status"]
-              except (urllib.error.URLError, ValueError, KeyError) as error:
-                  fail(f"Could not read CurseForge project {project} from the Core API: {error}")
+          if seen == 0:
+              status = get(f"mods/{project}").get("data", {}).get("status")
               if status not in (1, 4):
                   fail(f"The Core API lists no files for CurseForge project {project}, but the project has status {status}, neither new (1) nor approved (4), and the API hides the files of an unapproved project. Once the last upload is known to be over 2 h old, run this workflow on the tag with rollback=true.")
               print(f"CurseForge project {project} has no files yet.")
+              sys.exit(0)
+          if newest is None:
+              print(f"CurseForge project {project} has only files of {version}.")
               sys.exit(0)
           age = datetime.now(timezone.utc) - newest
           if age < timedelta(hours=2):
               wait = timedelta(hours=2) - age
               fail(f"CurseForge project {project} received a file at {newest:%Y-%m-%d %H:%M}Z, {age.total_seconds() / 3600:.1f} h ago. Releases of one project must be at least 2 h apart: re-run in {wait.total_seconds() / 3600:.1f} h, or run this workflow on the tag with rollback=true for a reported-regression fix.")
-          print(f"The newest CurseForge file of project {project} is {age.total_seconds() / 3600:.1f} h old.")
+          print(f"The newest CurseForge file of project {project} from an earlier release is {age.total_seconds() / 3600:.1f} h old.")
           PY
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/libs/classic-structure-swap-${VERSION}.jar" \
-            --title "Classic Structure Swap ${GITHUB_REF_NAME}" \
-            --notes-file "$RUNNER_TEMP/notes.md"
-      - name: Publish to CurseForge
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release $GITHUB_REF_NAME already exists."
+          else
+            gh release create "$GITHUB_REF_NAME" --title "Classic Structure Swap $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag \
+              dist/classic-structure-swap-*.jar
+          fi
+      - name: Publish 1.20.1 fabric on CurseForge
         if: env.CURSEFORGE_TOKEN != ''
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/classic-structure-swap-${{ steps.version.outputs.version }}.jar
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.20.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (Fabric)
+          loaders: fabric
+          game-versions: '1.20.1'
+          java: 17
+          dependencies: fabric-api(required)
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 1.20.1 forge on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-forge-${{ steps.release.outputs.version }}+1.20.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (Forge)
+          loaders: forge
+          game-versions: '1.20.1'
+          java: 17
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 1.21.1 fabric on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.21.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (Fabric)
           loaders: fabric
           game-versions: '1.21.1'
+          java: 21
           dependencies: fabric-api(required)
-          changelog-file: ${{ runner.temp }}/notes.md
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 1.21.1 neoforge on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+1.21.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (NeoForge)
+          loaders: neoforge
+          game-versions: '1.21.1'
+          java: 21
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 1.21.11 fabric on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.21.11.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (Fabric)
+          loaders: fabric
+          game-versions: '1.21.11'
+          java: 21
+          dependencies: fabric-api(required)
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 1.21.11 neoforge on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+1.21.11.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (NeoForge)
+          loaders: neoforge
+          game-versions: '1.21.11'
+          java: 21
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 26.4.1 fabric on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+26.4.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (Fabric)
+          loaders: fabric
+          game-versions: '26.4.1'
+          java: 25
+          dependencies: fabric-api(required)
+          changelog-file: ${{ runner.temp }}/release-notes.md
+      - name: Publish 26.4.1 neoforge on CurseForge
+        if: env.CURSEFORGE_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: 1879325
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+26.4.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (NeoForge)
+          loaders: neoforge
+          game-versions: '26.4.1'
+          java: 25
+          changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Check for the Modrinth project
         id: modrinth
         env:
@@ -122,21 +315,122 @@ jobs:
           if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish on Modrinth
+      - name: Publish 1.20.1 fabric on Modrinth
         if: steps.modrinth.outputs.present == 'true'
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          files: build/libs/classic-structure-swap-${{ steps.version.outputs.version }}.jar
-          name: Classic Structure Swap ${{ steps.version.outputs.version }}
-          version: ${{ steps.version.outputs.version }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.20.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (Fabric)
+          version: ${{ steps.release.outputs.version }}+1.20.1-fabric
           version-type: release
-          changelog-file: ${{ runner.temp }}/notes.md
+          changelog-file: ${{ runner.temp }}/release-notes.md
           loaders: fabric
-          game-versions: '1.21.1'
+          game-versions: 1.20.1
+          java: 17
+          dependencies: fabric-api(required)
+      - name: Publish 1.20.1 forge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-forge-${{ steps.release.outputs.version }}+1.20.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.20.1 (Forge)
+          version: ${{ steps.release.outputs.version }}+1.20.1-forge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: forge
+          game-versions: 1.20.1
+          java: 17
+      - name: Publish 1.21.1 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.21.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (Fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.21.1
           java: 21
           dependencies: fabric-api(required)
+      - name: Publish 1.21.1 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+1.21.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.1 (NeoForge)
+          version: ${{ steps.release.outputs.version }}+1.21.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+      - name: Publish 1.21.11 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+1.21.11.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (Fabric)
+          version: ${{ steps.release.outputs.version }}+1.21.11-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 1.21.11
+          java: 21
+          dependencies: fabric-api(required)
+      - name: Publish 1.21.11 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+1.21.11.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 1.21.11 (NeoForge)
+          version: ${{ steps.release.outputs.version }}+1.21.11-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.11
+          java: 21
+      - name: Publish 26.4.1 fabric on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-fabric-${{ steps.release.outputs.version }}+26.4.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (Fabric)
+          version: ${{ steps.release.outputs.version }}+26.4.1-fabric
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: fabric
+          game-versions: 26.4.1
+          java: 25
+          dependencies: fabric-api(required)
+      - name: Publish 26.4.1 neoforge on Modrinth
+        if: steps.modrinth.outputs.present == 'true'
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: dist/classic-structure-swap-neoforge-${{ steps.release.outputs.version }}+26.4.1.jar
+          name: Classic Structure Swap ${{ steps.release.outputs.version }} for Minecraft 26.4.1 (NeoForge)
+          version: ${{ steps.release.outputs.version }}+26.4.1-neoforge
+          version-type: release
+          changelog-file: ${{ runner.temp }}/release-notes.md
+          loaders: neoforge
+          game-versions: 26.4.1
+          java: 25
       - name: Submit the Modrinth project for review
         if: steps.modrinth.outputs.present == 'true'
         env:

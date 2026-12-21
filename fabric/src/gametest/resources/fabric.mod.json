@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "classicstructures_test",
+  "version": "1",
+  "name": "Classic Structure Swap Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.classicstructures.gametest.fabric.ClassicStructureSwapFabricGameTests"
+    ]
+  },
+  "depends": {
+    "classicstructures": "*",
+    "fabricloader": "*",
+    "minecraft": "*",
+    "fabric-api": "*"
+  }
+}

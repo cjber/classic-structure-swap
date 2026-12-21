@@ -1,75 +1,61 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin' apply false
 }
 
-version = project.version
-group = project.group
+def minecraftVersion = stonecutter.current.version
+apply plugin: minecraftVersion == '26.4.1' ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
+apply plugin: 'architectury-plugin'
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
 
+group = 'dev.cjber.classicstructures.common'
+version = "${rootProject.mod_version}+${minecraftVersion}"
 base {
-	archivesName = "classic-structure-swap"
+    archivesName = "classic-structure-swap-common-${minecraftVersion}"
+}
+
+architectury {
+    common(versionProps.getProperty('platforms').split(',') as List)
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath
+    }
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (versionProps.getProperty('mappings', 'mojmap') != 'none') {
+        mappings loom.officialMojangMappings()
+    }
+    if (minecraftVersion == '26.4.1') {
+        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
 }
 
-test {
-	useJUnitPlatform()
-}
-
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"classic-structure-swap" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-}
-
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = 'classic-structure-swap-test'
-		enableGameTests = true
-		enableClientGameTests = false
-		eula = true
-	}
-}
-
-processResources {
-	def version = project.version
-	inputs.property 'version', version
-	filesMatching('fabric.mod.json') { expand version: version }
+if (versionProps.getProperty('legacy_data') == 'true') {
+    apply from: rootProject.file('gradle/legacy_data.gradle')
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
 }
 
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+test {
+    useJUnitPlatform()
 }
 
-jar {
-	from('LICENSE') { rename { 'LICENSE_classic-structure-swap' } }
+tasks.named('jar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_classic-structure-swap' } }
 }
 
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			from components.java
-		}
-	}
-	repositories {
-	}
-}
+apply from: rootProject.file('gradle/modern.gradle')

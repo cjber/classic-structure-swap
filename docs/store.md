@@ -30,6 +30,6 @@ A snowy village.
 
 ## Install
 
-Needs Fabric Loader 0.20.1 or later, Fabric API and Minecraft 1.21.1. It works in singleplayer and on Fabric servers. Players joining a server do not need the mod, because the structures are world data.
+Choose the jar for your Minecraft version and loader: Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1. Use Java 17 for 1.20.1, Java 21 for 1.21.1 and 1.21.11, and Java 25 for 26.4.1. On Fabric you need Fabric Loader 0.20.1 or later and Fabric API. Forge and NeoForge need only their loader. It works in singleplayer and on a server. Players joining a server do not need the mod, because the structures are world data.
 
 Modded biomes that use the vanilla village biome tags get the classic layouts too. A datapack that replaces the same structure files wins over this mod.

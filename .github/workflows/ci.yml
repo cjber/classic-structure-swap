@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -11,29 +12,93 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  sources:
+    name: check sources
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Read mod version
-        id: version
-        run: echo "version=$(sed -n 's/^version=//p' gradle.properties)" >> "$GITHUB_OUTPUT"
-      - run: ./gradlew --no-daemon build runGametest
-      - name: Upload mod jar
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - name: Check generated structures
+        run: |
+          python3 tools/gen_structures.py
+          git diff --exit-code
+      - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g spotlessCheck
+
+  cells:
+    name: test ${{ matrix.minecraft }} ${{ matrix.loader }}
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { minecraft: '1.20.1', loader: 'fabric', project: ':fabric:1.20.1', java: '21' }
+          - { minecraft: '1.20.1', loader: 'forge', project: ':forge:1.20.1', java: '21' }
+          - { minecraft: '1.21.1', loader: 'fabric', project: ':fabric:1.21.1', java: '21' }
+          - { minecraft: '1.21.1', loader: 'neoforge', project: ':neoforge:1.21.1', java: '21' }
+          - { minecraft: '1.21.11', loader: 'fabric', project: ':fabric:1.21.11', java: '21' }
+          - { minecraft: '1.21.11', loader: 'neoforge', project: ':neoforge:1.21.11', java: '21' }
+          - { minecraft: '26.4.1', loader: 'fabric', project: ':fabric:26.4.1', java: '25' }
+          - { minecraft: '26.4.1', loader: 'neoforge', project: ':neoforge:26.4.1', java: '25' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: classic-structure-swap
-          path: build/libs/classic-structure-swap-${{ steps.version.outputs.version }}.jar
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: gradle
+      - name: Build and run the game tests
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :${{ matrix.minecraft }}:test ${{ matrix.project }}:build ${{ matrix.project }}:runGameTest 2>&1 | tee gradle.log
+          passed=$(grep -oE 'All [0-9]+ required tests passed' gradle.log | grep -oE '[0-9]+' | tail -n 1 || true)
+          mod_tests=$( (grep -E "Running test environment 'classicstructures_test:default'|Running test batch" gradle.log || true) | grep -oE '\([0-9]+ tests\)' | grep -oE '[0-9]+' | awk '{sum += $1} END {print sum + 0}' || true)
+          passed=${passed:-0}
+          mod_tests=${mod_tests:-0}
+          if [ "$mod_tests" -lt 10 ] || [ "$passed" -lt "$mod_tests" ]; then
+            echo "::error::Expected at least 10 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed"
+            exit 1
+          fi
+      - name: Collect the tested mod
+        run: |
+          mkdir -p dist
+          for jar in ${{ matrix.loader }}/versions/${{ matrix.minecraft }}/build/libs/classic-structure-swap-${{ matrix.loader }}-*.jar; do
+            case "$jar" in
+              *-dev.jar|*-dev-shadow.jar|*-sources.jar) continue ;;
+            esac
+            cp "$jar" dist/
+          done
+          test "$(find dist -name '*.jar' | wc -l)" -eq 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: classic-structure-swap-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: dist/*.jar
           if-no-files-found: error
+
+  # The ruleset requires one check named build: it passes when every cell built and every check passed.
+  build:
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    needs: [sources, cells]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          SOURCES: ${{ needs.sources.result }}
+          CELLS: ${{ needs.cells.result }}
+        run: test "$SOURCES" = success && test "$CELLS" = success
 
   workflows:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft

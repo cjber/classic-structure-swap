@@ -1,0 +1,26 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+    id 'dev.architectury.loom' version '1.17.495' apply false
+    id 'dev.architectury.loom-no-remap' version '1.17.495' apply false
+    id 'architectury-plugin' version '3.5.170' apply false
+    id 'com.gradleup.shadow' version '9.6.1' apply false
+    id 'com.diffplug.spotless' version '8.12.0'
+}
+
+stonecutter.active '1.21.1' /* [SC] DO NOT EDIT */
+
+repositories { mavenCentral() }
+
+// One format pass over the shared tree. Files carrying //? markers are formatted by hand because
+// google-java-format rewrites the markers Stonecutter reads.
+spotless {
+    java {
+        target fileTree(dir: rootDir, include: [
+            'src/*/java/**/*.java',
+            'fabric/src/*/java/**/*.java',
+            'forge/src/*/java/**/*.java',
+            'neoforge/src/*/java/**/*.java'
+        ]).filter { !it.text.contains('//?') }
+        googleJavaFormat('2.0.0')
+    }
+}

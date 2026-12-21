@@ -55,6 +55,6 @@ def render(scale):
 
 if __name__ == "__main__":
     render(25).save(os.path.join(ROOT, "media", "icon-400.png"))
-    out = os.path.join(ROOT, "src", "main", "resources", "assets", "classic-structure-swap",
+    out = os.path.join(ROOT, "src", "main", "resources", "assets", "classicstructures",
                        "icon.png")
     render(8).save(out)
