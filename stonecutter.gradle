@@ -9,6 +9,26 @@ plugins {
 
 stonecutter.active '1.21.1' /* [SC] DO NOT EDIT */
 
+// Gradle queries every repository for each module, so Maven Central's 429 breaks artifacts hosted
+// elsewhere. Route all project Central repositories, including Loom's exclusive LWJGL repository,
+// through the Google mirror, and keep Fabric and Architectury lookups off the mirror too.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.name == 'MavenCentralLWJGL' || repo.url.host == 'repo.maven.apache.org') {
+            repo.url = mirror
+        }
+        if (repo.url.host == 'maven-central.storage-download.googleapis.com') {
+            repo.content { content ->
+                content.excludeGroup 'net.fabricmc'
+                content.excludeGroup 'dev.architectury'
+                content.excludeGroup 'net.neoforged'
+                content.excludeGroup 'net.minecraftforge'
+            }
+        }
+    }
+}
+
 repositories { mavenCentral() }
 
 // One format pass over the shared tree. Files carrying //? markers are formatted by hand because
