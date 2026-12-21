@@ -239,6 +239,7 @@ def place_bed(b, x, z, w, d, door_side, p):
 def house(b, x, z, w, d, p, door_side="south", loot=None, torch_inside=True, bed=True):
     x2, z2 = x + w - 1, z + d - 1
     # foundation and floor
+    b.clear(x + 1, 1, z + 1, x2 - 1, 3, z2 - 1)
     b.fill(x, 0, z, x2, 0, z2, bname(p["floor"]))
     # walls
     for yy in (1, 2, 3):
@@ -326,6 +327,7 @@ def well(b, x0, z0, p):
 
 def blacksmith(b, x, z, p, w=9, d=7):
     x2, z2 = x + w - 1, z + d - 1
+    b.clear(x + 1, 1, z + 1, x2 - 1, 3, z2 - 1)
     b.fill(x, 0, z, x2, 0, z2, bname(p["floor"]))
     for yy in (1, 2, 3):
         for xx in range(x, x2 + 1):
@@ -401,14 +403,13 @@ def piece_height(w, d):
     return 4 + min(w, d) // 2 + 3
 
 
-def building(w, d, p, height=None):
+def building(w, d, height=None):
     """An empty building piece: the footprint plus the jigsaw row in front of the door."""
-    b = Builder(w, height or piece_height(w, d), d + 1)
-    b.clear(0, 1, 0, w - 1, b.size[1] - 1, d)
-    return b
+    return Builder(w, height or piece_height(w, d), d + 1)
 
 
 def entrance(b, x, z, p):
+    b.clear(x, 1, z, x, 2, z)
     jigsaw(b, x, z, "south", ENTRANCE, ENTRANCE, "minecraft:empty", p)
 
 
@@ -472,7 +473,7 @@ def street_end(p):
 
 
 def cottage(p, w, d, loot=None, extra=None):
-    b = building(w, d, p)
+    b = building(w, d)
     house(b, 0, 0, w, d, p, door_side="south", loot=loot)
     if extra:
         extra(b)
@@ -484,7 +485,7 @@ def cottage(p, w, d, loot=None, extra=None):
 def hut(p):
     """The 1.13 farm shack: a small log and plank hut with a villager."""
     w, d = 4, 5
-    b = building(w, d, p)
+    b = building(w, d)
     house(b, 0, 0, w, d, p, door_side="south", bed=False)
     b.set(0, 2, 2, "minecraft:glass_pane")
     b.set(w - 1, 2, 2, "minecraft:glass_pane")
@@ -495,7 +496,7 @@ def hut(p):
 
 def large_house(p):
     w, d = 9, 7
-    b = building(w, d, p)
+    b = building(w, d)
     house(b, 0, 0, w, d, p, door_side="south", loot=p["loot"])
     b.set(w - 5, 1, 1, bed(p["bed"], "east", "foot"))
     b.set(w - 4, 1, 1, bed(p["bed"], "east", "head"))
@@ -508,7 +509,7 @@ def large_house(p):
 
 def library(p):
     w, d = 9, 7
-    b = building(w, d, p)
+    b = building(w, d)
     house(b, 0, 0, w, d, p, door_side="south", bed=False)
     for x in range(1, w - 1):
         for y in (1, 2):
@@ -525,7 +526,7 @@ def library(p):
 
 def butcher(p):
     w, d = 7, 7
-    b = building(w, d, p)
+    b = building(w, d)
     house(b, 0, 0, w, d, p, door_side="south", bed=False)
     b.set(1, 1, 1, ("minecraft:smoker", {"facing": "south", "lit": "false"}))
     b.set(2, 1, 1, ("minecraft:smoker", {"facing": "south", "lit": "false"}))
@@ -540,8 +541,9 @@ def butcher(p):
 def church(p):
     w, tower, nave = 5, 5, 6
     d = tower + nave
-    b = building(w, d, p, height=11)
+    b = building(w, d, height=11)
     # bell tower at the back
+    b.clear(1, 1, 1, w - 2, 7, tower - 2)
     for y in range(1, 8):
         for x in range(w):
             for z in range(tower):
@@ -571,17 +573,17 @@ def church(p):
 
 def smithy(p):
     w, d = 9, 7
-    b = Builder(w, piece_height(w, d), d + 1)
-    b.clear(0, 1, 0, w - 1, b.size[1] - 1, d)
+    b = building(w, d)
     blacksmith(b, 0, 1, p, w, d)
     villager(b, 4, 4, p, profession="armorer")
+    b.clear(w // 2, 1, 0, w // 2, 2, 0)
     jigsaw(b, w // 2, 0, "north", ENTRANCE, ENTRANCE, "minecraft:empty", p)
     return b
 
 
 def farm_piece(p, w, d, crops):
     b = Builder(w + 1, 4, d + 1)
-    b.clear(0, 1, 0, w, 3, d)
+    b.clear(0, 1, 0, w - 1, 2, d - 1)
     farm(b, 0, 0, w, d, p, crops)
     villager(b, w // 2, d // 2, p, profession="farmer")
     entrance(b, w // 2, d, p)
@@ -619,6 +621,11 @@ def village_pieces(biome, p):
 def write_villages():
     for biome, p in PALETTES.items():
         for name, b in village_pieces(biome, p).items():
+            for entity in b.entities:
+                x, y, z = entity["blockPos"]
+                for height in (y, y + 1):
+                    if b.blocks.get((x, height, z)) != norm(AIR):
+                        raise ValueError(f"{biome}/{name} needs air at {(x, height, z)} for a villager")
             write(os.path.join(RES, "data", "classic_structures", "structure", "village",
                                biome, f"{name}.nbt"), b)
 

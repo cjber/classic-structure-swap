@@ -1,6 +1,7 @@
 package dev.cjber.classicstructures;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -38,6 +39,7 @@ class StructureCatalogTest {
                   .replace("town_centers", "houses")
               + ".json";
       try (var stream = getClass().getResourceAsStream(path)) {
+        assertNotNull(stream, path);
         var reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
         var elements = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("elements");
         assertTrue(elements.size() > 0, path);

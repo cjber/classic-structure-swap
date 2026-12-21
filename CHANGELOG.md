@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- House interiors now clear solid terrain, so villagers no longer suffocate when houses generate in existing chunks.
+- Village houses clear space inside rooms and at doors, and farms clear space above crops, so villagers can breathe on existing terrain.
 
 ## [1.2.0] - 2026-12-17
 
