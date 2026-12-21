@@ -10,9 +10,13 @@ plugins {
 stonecutter.active '1.21.1' /* [SC] DO NOT EDIT */
 
 // Fabric Loader and Architectury are not on Maven Central; keep their floating lookups off it.
+// Loom adds an exclusive Maven Central repository for LWJGL, so serve that from the mirror too.
 allprojects {
     repositories.withType(MavenArtifactRepository).configureEach { repo ->
-        if (repo.url.host == 'repo.maven.apache.org') {
+        if (repo.name == 'MavenCentralLWJGL') {
+            repo.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+        if (repo.url.host in ['repo.maven.apache.org', 'maven-central.storage-download.googleapis.com']) {
             repo.content { content ->
                 content.excludeGroup 'net.fabricmc'
                 content.excludeGroup 'dev.architectury'
