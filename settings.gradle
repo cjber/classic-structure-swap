@@ -12,7 +12,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'dev.kikugie.stonecutter' version '0.9.8'
+    id 'dev.kikugie.stonecutter' version '0.10.1'
 }
 
 // One source tree: versions/<minecraft> holds the shared code and each loader branch adds its
