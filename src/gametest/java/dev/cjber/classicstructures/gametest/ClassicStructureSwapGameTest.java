@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -345,22 +346,20 @@ public class ClassicStructureSwapGameTest {
     loadChunks(test, x, z, 2);
     ServerLevel level = test.getLevel();
     int y = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, new BlockPos(x, 0, z)).getY();
-    MinecraftServer server = level.getServer();
-    TestCompat.runCommand(
-        server
-            .createCommandSourceStack()
-            .withLevel(level)
-            .withPosition(Vec3.atCenterOf(new BlockPos(x, y, z))),
-        "place template classic_structures:village/"
-            + biome
-            + "/"
-            + piece
-            + " "
-            + x
-            + " "
-            + y
-            + " "
-            + z);
+    // Place the piece as village generation does: known shape, no neighbour updates. /place
+    // template
+    // runs those updates while the light engine is still working, which can pop newly placed crops.
+    BlockPos origin = new BlockPos(x, y, z);
+    TestCompat.structureTemplates(level)
+        .get(id("classic_structures", "village/" + biome + "/" + piece))
+        .orElseThrow()
+        .placeInWorld(
+            level,
+            origin,
+            origin,
+            new StructurePlaceSettings().setKnownShape(true),
+            level.getRandom(),
+            Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     Scan scan = scan(test, x + 6, y + 5, z + 6, 8, 8, 8);
     assertHas(test, scan, biome + " " + piece, expected);
     return scan;
