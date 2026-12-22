@@ -36,7 +36,7 @@ if (packText != null) {
     }
 }
 
-// Gradle runs on Java 25 for Stonecutter; tests and game tests run on the Java this Minecraft targets.
+// Gradle runs on Java 25 for Stonecutter; tests, game tests and captures run on the Java this Minecraft targets.
 def cellProps = new Properties()
 rootProject.file("versions/${stonecutter.current.version}/gradle.properties").withInputStream { cellProps.load(it) }
 def targetJava = javaToolchains.launcherFor {
@@ -44,7 +44,7 @@ def targetJava = javaToolchains.launcherFor {
 }
 tasks.withType(Test).configureEach { javaLauncher = targetJava }
 tasks.withType(JavaExec).configureEach {
-    if (name == 'runGameTest') {
+    if (name == 'runGameTest' || name == 'runCaptureClient') {
         javaLauncher = targetJava
     }
 }
