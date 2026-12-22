@@ -27,13 +27,10 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        id: java25
-        with:
-          distribution: temurin
-          java-version: '25'
-          set-default: false
+          java-version: |
+            17
+            21
+            25
       - name: Check the signed tag and extract its notes
         id: release
         env:
@@ -62,8 +59,6 @@ jobs:
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Build and test every cell
-        env:
-          JAVA25_HOME: ${{ steps.java25.outputs.path }}
         run: |
           set -eo pipefail
           check_cell() {
@@ -78,13 +73,9 @@ jobs:
             fi
           }
           run_cell() {
-            local version=$1 project=$2 java_home=${3:-}
+            local version=$1 project=$2
             local log="$RUNNER_TEMP/gametest-${version}-${project//:/_}.log"
-            if [ -n "$java_home" ]; then
-              JAVA_HOME="$java_home" PATH="$java_home/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
-            else
-              ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
-            fi
+            ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":$version:test" "$project:build" "$project:runGameTest" 2>&1 | tee "$log"
             check_cell "$log"
           }
           run_cell 1.20.1 :fabric:1.20.1
@@ -93,8 +84,8 @@ jobs:
           run_cell 1.21.1 :neoforge:1.21.1
           run_cell 1.21.11 :fabric:1.21.11
           run_cell 1.21.11 :neoforge:1.21.11
-          run_cell 26.4.1 :fabric:26.4.1 "$JAVA25_HOME"
-          run_cell 26.4.1 :neoforge:26.4.1 "$JAVA25_HOME"
+          run_cell 26.4.1 :fabric:26.4.1
+          run_cell 26.4.1 :neoforge:26.4.1
       - name: Collect the release jars
         run: |
           set -e

@@ -15,7 +15,7 @@ The mod id is `classicstructures` on every loader; the worldgen data namespace s
 
 - Format: `./gradlew spotlessApply` (check: `spotlessCheck`, a root task). Spotless skips every Java file containing a `//?` Stonecutter marker, because google-java-format rewrites the markers; format those by hand.
 - Fast compile, one cell: `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:classes :fabric:1.21.1:gametestClasses` (swap in another cell project).
-- Cell gate: `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :<version>:test :<project>:build :<project>:runGameTest` (unit tests, jar, headless gametests). Cells are `:fabric:<version>` on every version, `:forge:1.20.1`, and `:neoforge:<version>` on 1.21.1 and later. Jar output is `<loader>/versions/<version>/build/libs/`. Run `./gradlew --stop` after local work, and loop cells one at a time rather than in one Gradle call. Use JDK 25 or newer for the 26.4.1 cells.
+- Cell gate: `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :<version>:test :<project>:build :<project>:runGameTest` (unit tests, jar, headless gametests). Cells are `:fabric:<version>` on every version, `:forge:1.20.1`, and `:neoforge:<version>` on 1.21.1 and later. Jar output is `<loader>/versions/<version>/build/libs/`. Run `./gradlew --stop` after local work, and loop cells one at a time rather than in one Gradle call. Gradle itself needs JDK 25 or newer (Stonecutter), and the tests and game tests also need the JDK each cell targets (17, 21 or 25).
 - Captures: `flock -o ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh` (muted Xvfb client from the 1.21.1 Fabric cell, a fresh fixed-seed world, rewrites `docs/screenshots/`; `CLASSIC_SHOTS=name,name` limits it). The capture client lives in the test-only `fabric/src/capture` source set and stays out of the release jar. Never point a client at the user's display.
 - Icon: `python3 tools/make_art.py`
 - Generate data: `python3 tools/gen_structures.py`
@@ -28,7 +28,7 @@ The mod id is `classicstructures` on every loader; the worldgen data namespace s
 - Keep generated files in `src/main/resources/data/` in sync with `tools/gen_structures.py`; CI reruns the generator and fails on a diff. Structure templates use the shared 1.21.1 data version and the same block ids on every cell; 26.4.1 groups coloured blocks behind `Blocks.WOOL` and `Blocks.BED`.
 - Shared gametests cover the README promises on every loader: structure overrides, jigsaw size, template loading, the command, all five village layouts and building furnishings and loot. Each loader has a thin wrapper with the same ten test methods in its `src/gametest` branch; `TestCompat` holds version-specific calls.
 - Store copy lives in `docs/store.md` and `docs/store.json`; screenshots live in `docs/screenshots/`; `docs/store.json` holds the Modrinth and CurseForge fields and the gallery list. `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
-- Use Java 21 (or Java 25 for 26.4.1) and the Gradle wrapper only.
+- Use the Gradle wrapper only.
 - Copy is British English with no em or en dashes; check README and docs with the `wow-forever-addon` copy checker.
 
 ## Standards
