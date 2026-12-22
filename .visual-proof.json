@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "fcfeea47c3d911617e1ed73bc632972dceeca727129b6dec290b049a51a7f771",
-  "source_commit": "a4f49a0b282c8256abaf55f57838046117f0c7d1",
+  "input_digest": "1c3da95da3c3bed6d09981d9d091213eb82b65ac01405364dac1293a71fea398",
+  "source_commit": "c11e2b685722b42cd7d5b019599b8cf83db2c050",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/50924668596",
-    "finished_at": "2026-12-21T23:36:33Z"
+    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/51019860685",
+    "finished_at": "2026-12-22T09:26:49Z"
   },
   "review": {
-    "reviewer": "model:deepseek-v4.1-flash",
-    "reviewed_at": "2026-12-21T23:38:00Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T09:45:32Z",
     "coverage": {
       "verdict": "pass",
       "note": "Five different settlements show all five biome palettes, with roads, wells and farms visible."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/desert-village.png",
       "kind": "capture",
-      "sha256": "b16ecdb21bd966eb99745d25cb6ee83135a63fc5dc6e13b6ecbc171b368bbb70",
+      "sha256": "79baecb93961cc1c54b5b288b09c41f3ce36e563d1db59aadf20bea23c043f41",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sandstone houses and dark lamp posts stand out beside the water."
+      "note": "Sandstone houses, dark lamp posts and the well are clear beside the water; a few far water patches show sky, as in the committed shot."
     },
     {
       "path": "docs/screenshots/plains-village.png",
       "kind": "capture",
-      "sha256": "336d9afba8ad2ee496f8bfb7abc5d6eb38089689be60a80d7599b3473c081b9e",
+      "sha256": "31427eb7c71e80e10153059a68db8aa9ccecd871efe3c80ff09f42ae86bcd967",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The path leads between timber roofs towards the well."
+      "note": "The street runs between oak roofs to the well, with a farm on the right."
     },
     {
       "path": "docs/screenshots/savanna-village.png",
       "kind": "capture",
-      "sha256": "7740612efe9b6a5d5941a8ac8fd15f51783aa097deaa09b59f53e64a33c89f80",
+      "sha256": "c51dfa8ba98e1740a110d7da32e7019231d8e37a243bb4beb6ded429b7b4133c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Orange roofs stand out against the acacias and grass."
+      "note": "Acacia roofs, paths, farms and the well are all visible."
     },
     {
       "path": "docs/screenshots/snowy-village.png",
       "kind": "capture",
-      "sha256": "44491a4e611ab8d167791be93ce48c2e119d9ae8fd9d79efbf29b83ec2c28425",
+      "sha256": "2a46baa4408ed57c9e99455472d70a60d4a8c7de8beaf2fb398114a68edd7a99",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Cleared paths and green crops contrast with the snowy roofs."
+      "note": "Village street, farms and well on snow, with ice spikes behind."
     },
     {
       "path": "docs/screenshots/taiga-village.png",
       "kind": "capture",
-      "sha256": "96d704b2e8d9818e398320cbd2676c8126ccb58785c8d49ea1cf396c4b313231",
+      "sha256": "bb9137f5025065e35517b7300d2a7ea7f6c80aeed1d07c5d9c79e691046ac62d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,7 +95,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lanterns, spruce roofs and well remain visible among tall trees."
+      "note": "Spruce houses, farms and the well inside the dark forest; readable."
     },
     {
       "path": "media/icon-400.png",
