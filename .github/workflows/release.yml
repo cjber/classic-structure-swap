@@ -297,15 +297,23 @@ jobs:
           game-versions: '26.4.1'
           java: 25
           changelog-file: ${{ runner.temp }}/release-notes.md
-      - name: Check for the Modrinth project
+      - name: Check for a live Modrinth project
         id: modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
-          if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$MODRINTH_TOKEN" ] || [ -z "$MODRINTH_PROJECT_ID" ]; then
+            echo "Modrinth upload skipped: no token or project id."
+            exit 0
           fi
+          # Only a live project may be written to; an unreadable status counts as not live.
+          status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
+            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" | jq -r .status) || status=
+          case "$status" in
+            approved|unlisted|private|archived) echo "present=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::notice::Modrinth upload skipped: project status is '${status:-unreadable}'." ;;
+          esac
       - name: Publish 1.20.1 fabric on Modrinth
         if: steps.modrinth.outputs.present == 'true'
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
@@ -422,15 +430,3 @@ jobs:
           loaders: neoforge
           game-versions: 26.4.1
           java: 25
-      - name: Submit the Modrinth project for review
-        if: steps.modrinth.outputs.present == 'true'
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: |
-          api="https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID"
-          status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" "$api" | jq -r .status)
-          if [ "$status" = draft ]; then
-            curl -fsS -X PATCH -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
-              -H 'Content-Type: application/json' -d '{"status":"processing"}' "$api"
-          fi
