@@ -184,7 +184,7 @@ public class ClassicStructureSwapGameTest {
     }
   }
 
-  private static int place(GameTestHelper test, String structureType, int x, int z) {
+  private static void place(GameTestHelper test, String structureType, int x, int z) {
     loadChunks(test, x, z);
     ServerLevel level = test.getLevel();
     int y = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, new BlockPos(x, 0, z)).getY();
@@ -196,7 +196,6 @@ public class ClassicStructureSwapGameTest {
             .withLevel(level)
             .withPosition(Vec3.atCenterOf(new BlockPos(x, y, z))),
         command);
-    return y;
   }
 
   private static Scan scan(GameTestHelper test, int x, int y, int z, int rx, int ry, int rz) {
@@ -246,10 +245,23 @@ public class ClassicStructureSwapGameTest {
 
   private static Scan checkVillage(
       GameTestHelper test, String structure, int x, int z, Block... expected) {
-    int y = place(test, structure, x, z);
-    Scan scan = scan(test, x, y - 4, z, 64, 18, 64);
+    place(test, structure, x, z);
+    // The world seed is random, so the village may sit on a slope. Scan every surface height in the
+    // area: a box around one column's height misses a town centre further up or down the hill.
+    int low = Integer.MAX_VALUE;
+    int high = Integer.MIN_VALUE;
+    for (int bx = x - 64; bx <= x + 64; bx++) {
+      for (int bz = z - 64; bz <= z + 64; bz++) {
+        int surface = test.getLevel().getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz);
+        low = Math.min(low, surface);
+        high = Math.max(high, surface);
+      }
+    }
+    int y = (low + high) / 2;
+    int ry = (high - low) / 2 + 8;
+    Scan scan = scan(test, x, y, z, 64, ry, 64);
     assertHas(test, scan, structure, expected);
-    int villagers = countEntities(test, x, y, z, 64, 18, 64, Villager.class);
+    int villagers = countEntities(test, x, y, z, 64, ry, 64, Villager.class);
     test.assertTrue(villagers >= 3, structure + " generated " + villagers + " villagers");
     return scan;
   }
