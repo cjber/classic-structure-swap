@@ -128,11 +128,12 @@ jobs:
             fi
           done
       - name: Read the CurseForge files and check the 2 h release gap
-        if: ${{ !inputs.rollback }}
+        id: curseforge
         env:
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           PROJECT_ID: '1879325'
           VERSION: ${{ steps.release.outputs.version }}
+          ROLLBACK: ${{ inputs.rollback && 'true' || 'false' }}
         run: |
           python3 - <<'PY'
           import json, os, sys, urllib.error, urllib.request
@@ -155,21 +156,33 @@ jobs:
 
           key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
           if not key:
-              fail("CURSEFORGE_CORE_API_KEY is not set, so this run cannot check the 2 h release gap. Add the repository secret, or run this workflow on the tag with rollback=true for a reported-regression fix.")
+              fail("CURSEFORGE_CORE_API_KEY is not set, so this run cannot tell which jars CurseForge already has or check the 2 h release gap. Add the repository secret.")
           project, version = os.environ["PROJECT_ID"], os.environ["VERSION"]
-          newest, seen, index = None, 0, 0
+          names, newest, seen, index = [], None, 0, 0
           while True:
               page = get(f"mods/{project}/files?index={index}&pageSize=50")
               files = page["data"]
               for item in files:
                   seen += 1
-                  if f"-{version}+" in item["fileName"]:
+                  # A re-run of this release finds its own earlier uploads: skip those jars and
+                  # leave them out of the gap, which counts only earlier releases.
+                  # CurseForge stores the "+" of an uploaded file name as "-".
+                  name = item["fileName"].replace("+", "-")
+                  if f"-{version}-" in name:
+                      names.append(name)
                       continue
                   uploaded = datetime.fromisoformat(item["fileDate"].replace("Z", "+00:00"))
                   newest = uploaded if newest is None else max(newest, uploaded)
               index += len(files)
               if not files or index >= page["pagination"]["totalCount"]:
                   break
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"held={' '.join(names)}\n")
+          if names:
+              print(f"CurseForge already has {len(names)} jar(s) of {version}: {', '.join(names)}")
+          if os.environ["ROLLBACK"] == "true":
+              print("Rollback run: the 2 h release gap is not checked.")
+              sys.exit(0)
           if seen == 0:
               status = get(f"mods/{project}").get("data", {}).get("status")
               if status not in (1, 4):
@@ -198,7 +211,7 @@ jobs:
               dist/classic-structure-swap-*.jar
           fi
       - name: Publish 1.20.1 fabric on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-fabric-{0}-1.20.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -211,7 +224,7 @@ jobs:
           dependencies: fabric-api(required)
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 1.20.1 forge on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-forge-{0}-1.20.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -223,7 +236,7 @@ jobs:
           java: 17
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 1.21.1 fabric on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-fabric-{0}-1.21.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -236,7 +249,7 @@ jobs:
           dependencies: fabric-api(required)
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 1.21.1 neoforge on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-neoforge-{0}-1.21.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -248,7 +261,7 @@ jobs:
           java: 21
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 1.21.11 fabric on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-fabric-{0}-1.21.11.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -261,7 +274,7 @@ jobs:
           dependencies: fabric-api(required)
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 1.21.11 neoforge on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-neoforge-{0}-1.21.11.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -273,7 +286,7 @@ jobs:
           java: 21
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 26.4.1 fabric on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-fabric-{0}-26.4.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
@@ -286,7 +299,7 @@ jobs:
           dependencies: fabric-api(required)
           changelog-file: ${{ runner.temp }}/release-notes.md
       - name: Publish 26.4.1 neoforge on CurseForge
-        if: env.CURSEFORGE_TOKEN != ''
+        if: env.CURSEFORGE_TOKEN != '' && !contains(steps.curseforge.outputs.held, format('classic-structure-swap-neoforge-{0}-26.4.1.jar', steps.release.outputs.version))
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: 1879325
