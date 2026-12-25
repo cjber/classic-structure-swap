@@ -1,7 +1,7 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "1c3da95da3c3bed6d09981d9d091213eb82b65ac01405364dac1293a71fea398",
+  "input_digest": "3c5233f1e5ac152620e0bd2c46ef13dd7d17c0a1f0f1458d466b3073cd3037ce",
   "source_commit": "c11e2b685722b42cd7d5b019599b8cf83db2c050",
   "capture": {
     "script": "scripts/capture.sh",
@@ -106,5 +106,6 @@
       },
       "note": "The stone well and blue water read clearly against green."
     }
-  ]
+  ],
+  "digest_scheme": 4
 }
