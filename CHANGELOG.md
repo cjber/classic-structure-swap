@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Village houses no longer generate sealed underground when the road in front of them crosses a cave opening.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

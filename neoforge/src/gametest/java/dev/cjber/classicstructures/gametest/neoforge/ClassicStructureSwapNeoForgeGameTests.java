@@ -78,4 +78,11 @@ public final class ClassicStructureSwapNeoForgeGameTests {
     public void villageBuildingsHoldTheirFurnishings(GameTestHelper helper) {
         test.villageBuildingsHoldTheirFurnishings(helper);
     }
+
+//? if <1.21.11 {
+    @net.minecraft.gametest.framework.GameTest(template = "empty", timeoutTicks = 400)
+//?}
+    public void housesStandOnTheSurface(GameTestHelper helper) {
+        test.housesStandOnTheSurface(helper);
+    }
 }

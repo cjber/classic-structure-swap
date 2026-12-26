@@ -50,6 +50,8 @@ public final class ClassicStructureSwapNeoForgeTestMod {
                 test::snowyVillageGeneratesClassicLayout);
         register(event, environment, "village_buildings_hold_their_furnishings", 400,
                 test::villageBuildingsHoldTheirFurnishings);
+        register(event, environment, "houses_stand_on_the_surface", 400,
+                test::housesStandOnTheSurface);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

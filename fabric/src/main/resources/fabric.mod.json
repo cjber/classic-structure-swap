@@ -22,6 +22,7 @@
 			"dev.cjber.classicstructures.fabric.ClassicStructureSwapFabric"
 		]
 	},
+	"mixins": ["classicstructures.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"fabric-api": "*",

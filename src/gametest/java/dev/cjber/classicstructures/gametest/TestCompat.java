@@ -1,16 +1,27 @@
 package dev.cjber.classicstructures.gametest;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.cjber.classicstructures.Compat;
 import java.lang.reflect.Field;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -71,6 +82,95 @@ public final class TestCompat {
 /*        return registry.getValue(id);
 *///?} else {
         return registry.get(id);
+//?}
+    }
+
+    public static <T> T get(Registry<T> registry, ResourceKey<T> key) {
+//? if >=1.21.11 {
+/*        return registry.getValueOrThrow(key);
+*///?} else {
+        return registry.get(key);
+//?}
+    }
+
+    public static RandomState randomState(RegistryAccess registries, long seed) {
+        var settings =
+            get(
+                registries.registryOrThrow(Registries.NOISE_SETTINGS),
+                NoiseGeneratorSettings.OVERWORLD);
+        var noise = registries.registryOrThrow(Registries.NOISE);
+//? if >=26.4.1 {
+/*        return RandomState.createForTesting(noise, seed, settings);
+*///?} elif >=1.21.11 {
+/*        return RandomState.create(settings, noise, seed);
+*///?} else {
+        return RandomState.create(settings, noise.asLookup(), seed);
+//?}
+    }
+
+    public static StructureStart generateVillageStart(
+        ServerLevel level,
+        ChunkGenerator generator,
+        RandomState randomState,
+        LevelHeightAccessor heightAccessor,
+        ChunkPos chunkPos,
+        long seed) {
+        RegistryAccess registries = level.registryAccess();
+        StructureTemplateManager templates = structureTemplates(level);
+        ResourceKey<Structure> key =
+            ResourceKey.create(Registries.STRUCTURE, Compat.id("minecraft", "village_plains"));
+//? if >=26.4.1 {
+/*        var holder = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(key);
+        var sampler =
+            randomState.createClimateSampler(
+                net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder()
+                    .enableCaches()
+                    .build());
+        return holder
+            .value()
+            .generate(
+                holder,
+                Level.OVERWORLD,
+                registries,
+                generator,
+                generator.getBiomeSource(),
+                sampler,
+                randomState,
+                templates,
+                seed,
+                chunkPos,
+                heightAccessor,
+                biome -> true);
+*///?} elif >=1.21.11 {
+/*        var holder = registries.registryOrThrow(Registries.STRUCTURE).getOrThrow(key);
+        return holder
+            .value()
+            .generate(
+                holder,
+                Level.OVERWORLD,
+                registries,
+                generator,
+                generator.getBiomeSource(),
+                randomState,
+                templates,
+                seed,
+                chunkPos,
+                0,
+                heightAccessor,
+                biome -> true);
+*///?} else {
+        Structure structure = get(registries.registryOrThrow(Registries.STRUCTURE), key);
+        return structure.generate(
+            registries,
+            generator,
+            generator.getBiomeSource(),
+            randomState,
+            templates,
+            seed,
+            chunkPos,
+            0,
+            heightAccessor,
+            biome -> true);
 //?}
     }
 
