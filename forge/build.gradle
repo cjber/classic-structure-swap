@@ -102,6 +102,8 @@ loom {
     }
 }
 
+loom.getForge().mixinConfigs('classicstructures.mixins.json')
+
 tasks.withType(JavaExec).configureEach {
     if (name == 'runGameTest') {
         doFirst {

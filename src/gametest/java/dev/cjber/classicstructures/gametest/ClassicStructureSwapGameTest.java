@@ -1,6 +1,7 @@
 package dev.cjber.classicstructures.gametest;
 
 import dev.cjber.classicstructures.Compat;
+import dev.cjber.classicstructures.GroundHeight;
 import dev.cjber.classicstructures.StructureCatalog;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -19,12 +21,23 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
@@ -497,6 +510,42 @@ public class ClassicStructureSwapGameTest {
           Blocks.WATER,
           Blocks.COMPOSTER);
       x += 24;
+    }
+    test.succeed();
+  }
+
+  public void housesStandOnTheSurface(GameTestHelper test) {
+    RegistryAccess registries = test.getLevel().registryAccess();
+    WorldPreset preset =
+        TestCompat.get(registries.registryOrThrow(Registries.WORLD_PRESET), WorldPresets.NORMAL);
+    ChunkGenerator generator = preset.createWorldDimensions().overworld();
+    LevelHeightAccessor heightAccessor =
+        LevelHeightAccessor.create(generator.getMinY(), generator.getGenDepth());
+    RandomState randomState = TestCompat.randomState(registries, 1234L);
+    ChunkPos chunk = new ChunkPos(-60, 11);
+    StructureStart start =
+        TestCompat.generateVillageStart(
+            test.getLevel(), generator, randomState, heightAccessor, chunk, 1234L);
+    test.assertTrue(!start.getPieces().isEmpty(), "No village starts at " + chunk);
+    for (StructurePiece piece : start.getPieces()) {
+      if (!(piece instanceof PoolElementStructurePiece poolPiece)) {
+        continue;
+      }
+      if (poolPiece.getElement().getProjection() != StructureTemplatePool.Projection.RIGID) {
+        continue;
+      }
+      BoundingBox box = poolPiece.getBoundingBox();
+      BlockPos centre = box.getCenter();
+      int ground =
+          GroundHeight.around(
+              centre.getX(),
+              centre.getZ(),
+              (x, z) ->
+                  generator.getFirstFreeHeight(
+                      x, z, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState));
+      // Walls are about four blocks tall, so a floor deeper than this hides the house.
+      test.assertTrue(
+          ground - box.minY() <= 5, poolPiece + " is buried: ground " + ground + ", box " + box);
     }
     test.succeed();
   }

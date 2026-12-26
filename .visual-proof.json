@@ -1,16 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "3c5233f1e5ac152620e0bd2c46ef13dd7d17c0a1f0f1458d466b3073cd3037ce",
-  "source_commit": "c11e2b685722b42cd7d5b019599b8cf83db2c050",
+  "input_digest": "2d9f6febde6879004479c3e218ae74a376c455f5916b760593304ddb8b6ba702",
+  "digest_scheme": 4,
+  "source_commit": "90a0be5d2f6992019815fcc42264da68a1f7a99d",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/51019860685",
-    "finished_at": "2026-12-22T09:26:49Z"
+    "where": "https://github.com/cjber/classic-structure-swap/actions/runs/51970145311",
+    "finished_at": "2026-12-26T15:54:50Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T09:45:32Z",
+    "reviewer": "model:claude-opus-5-6",
+    "reviewed_at": "2026-12-26T16:00:39Z",
     "coverage": {
       "verdict": "pass",
       "note": "Five different settlements show all five biome palettes, with roads, wells and farms visible."
@@ -20,7 +21,7 @@
     {
       "path": "docs/screenshots/desert-village.png",
       "kind": "capture",
-      "sha256": "79baecb93961cc1c54b5b288b09c41f3ce36e563d1db59aadf20bea23c043f41",
+      "sha256": "32837ae2f1f7fcc780c2e11ce7bd222019d12825f8898cc2931a325155f3a325",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sandstone houses, dark lamp posts and the well are clear beside the water; a few far water patches show sky, as in the committed shot."
+      "note": "Sandstone houses, lamp posts and the well stand on the shore, each house at the level of its road; a few far water patches show sky."
     },
     {
       "path": "docs/screenshots/plains-village.png",
       "kind": "capture",
-      "sha256": "31427eb7c71e80e10153059a68db8aa9ccecd871efe3c80ff09f42ae86bcd967",
+      "sha256": "683888253bc496f2843075789d5168339eb7fd1718e714d384c5c36cf8ad00fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +53,7 @@
     {
       "path": "docs/screenshots/savanna-village.png",
       "kind": "capture",
-      "sha256": "c51dfa8ba98e1740a110d7da32e7019231d8e37a243bb4beb6ded429b7b4133c",
+      "sha256": "725be80ae694287b7e62589dc7056b4df9396566b28d4a2026844b79fcf66c8a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Acacia roofs, paths, farms and the well are all visible."
+      "note": "Acacia houses line the roads around the well, with farms and trees among them."
     },
     {
       "path": "docs/screenshots/snowy-village.png",
       "kind": "capture",
-      "sha256": "2a46baa4408ed57c9e99455472d70a60d4a8c7de8beaf2fb398114a68edd7a99",
+      "sha256": "dbf0f0d9859046cc9d43a93cd60c502d4309f98fa4b7069b3a79955e709adafe",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Village street, farms and well on snow, with ice spikes behind."
+      "note": "Snow-topped houses and two farms sit around the well, with ice spikes behind."
     },
     {
       "path": "docs/screenshots/taiga-village.png",
       "kind": "capture",
-      "sha256": "bb9137f5025065e35517b7300d2a7ea7f6c80aeed1d07c5d9c79e691046ac62d",
+      "sha256": "8f6ba4c714eca754d2e47bbc459d46bc9399ef194e03863bf57cbd47d3cb9ff3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,7 +96,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Spruce houses, farms and the well inside the dark forest; readable."
+      "note": "Spruce houses, farms and lamp posts surround the well inside the forest."
     },
     {
       "path": "media/icon-400.png",
@@ -106,6 +107,5 @@
       },
       "note": "The stone well and blue water read clearly against green."
     }
-  ],
-  "digest_scheme": 4
+  ]
 }

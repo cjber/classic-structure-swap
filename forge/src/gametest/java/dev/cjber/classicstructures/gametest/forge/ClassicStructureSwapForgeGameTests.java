@@ -58,4 +58,9 @@ public final class ClassicStructureSwapForgeGameTests {
   public void villageBuildingsHoldTheirFurnishings(GameTestHelper helper) {
     test.villageBuildingsHoldTheirFurnishings(helper);
   }
+
+  @GameTest(template = "empty", timeoutTicks = 400)
+  public void housesStandOnTheSurface(GameTestHelper helper) {
+    test.housesStandOnTheSurface(helper);
+  }
 }

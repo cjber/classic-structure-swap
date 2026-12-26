@@ -12,6 +12,9 @@ description = "Builds villages the way they were before 1.14."
 logoFile = "assets/classicstructures/icon.png"
 logoBlur = false
 
+[[mixins]]
+config = "classicstructures.mixins.json"
+
 [[dependencies.classicstructures]]
 modId = "neoforge"
 type = "required"

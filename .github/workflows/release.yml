@@ -70,8 +70,8 @@ jobs:
             mod_tests=$( (grep -E "Running test environment 'classicstructures_test:default'|Running test batch" "$log" || true) | grep -oE '\([0-9]+ tests\)' | grep -oE '[0-9]+' | awk '{sum += $1} END {print sum + 0}' || true)
             passed=${passed:-0}
             mod_tests=${mod_tests:-0}
-            if [ "$mod_tests" -lt 10 ] || [ "$passed" -lt "$mod_tests" ]; then
-              echo "::error::Expected at least 10 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed in $log"
+            if [ "$mod_tests" -lt 11 ] || [ "$passed" -lt "$mod_tests" ]; then
+              echo "::error::Expected at least 11 mod game tests and all of them passed; got mod_tests=$mod_tests passed=$passed in $log"
               exit 1
             fi
           }

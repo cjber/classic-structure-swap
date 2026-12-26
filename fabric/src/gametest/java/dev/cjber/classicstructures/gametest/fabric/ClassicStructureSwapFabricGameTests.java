@@ -103,4 +103,13 @@ public final class ClassicStructureSwapFabricGameTests implements FabricGameTest
     public void villageBuildingsHoldTheirFurnishings(GameTestHelper helper) {
         test.villageBuildingsHoldTheirFurnishings(helper);
     }
+
+//? if <1.21.11 {
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+//?} else {
+/*    @net.fabricmc.fabric.api.gametest.v1.GameTest(maxTicks = 400, environment = "classicstructures_test:default")
+*///?}
+    public void housesStandOnTheSurface(GameTestHelper helper) {
+        test.housesStandOnTheSurface(helper);
+    }
 }
