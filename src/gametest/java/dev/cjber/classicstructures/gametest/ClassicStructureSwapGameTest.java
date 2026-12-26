@@ -535,9 +535,6 @@ public class ClassicStructureSwapGameTest {
         continue;
       }
       BoundingBox box = poolPiece.getBoundingBox();
-      if (box.getYSpan() <= 6) {
-        continue;
-      }
       BlockPos centre = box.getCenter();
       int ground =
           GroundHeight.around(
@@ -546,8 +543,9 @@ public class ClassicStructureSwapGameTest {
               (x, z) ->
                   generator.getFirstFreeHeight(
                       x, z, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState));
+      // Walls are about four blocks tall, so a floor deeper than this hides the house.
       test.assertTrue(
-          ground < box.maxY(), poolPiece + " is buried: ground " + ground + ", box " + box);
+          ground - box.minY() <= 5, poolPiece + " is buried: ground " + ground + ", box " + box);
     }
     test.succeed();
   }
