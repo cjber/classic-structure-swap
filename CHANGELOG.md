@@ -2,11 +2,7 @@
 
 ## [Unreleased]
 
-### Fixed
-
-- Village houses in new chunks no longer generate sealed underground when the road in front of them crosses a narrow cave opening.
-
-## [1.3.0] - 2026-12-25
+## [1.3.0] - 2026-12-29
 
 ### Added
 
@@ -15,6 +11,7 @@
 ### Fixed
 
 - Village houses clear space inside rooms and at doors, and farms clear space above crops, so villagers can breathe on existing terrain.
+- Village houses in new chunks no longer generate sealed underground when the road in front of them crosses a narrow cave opening.
 
 ## [1.2.0] - 2026-12-17
 
