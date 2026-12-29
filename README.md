@@ -3,7 +3,7 @@
 [![CI](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/classic-structure-swap/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/classic-structure-swap)](https://github.com/cjber/classic-structure-swap/releases)
 
-Classic Structure Swap is a mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge. It builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [Modrinth](https://modrinth.com/mod/classic-structure-swap) and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
+Classic Structure Swap is a mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge. It builds villages the way they were before 1.14. Villages appear in the same biomes and places as vanilla, so there is nothing to configure: install it and explore new chunks. Also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/classic-structure-swap).
 
 ![A taiga village around its well](docs/screenshots/taiga-village.png)
 
